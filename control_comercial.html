@@ -2631,8 +2631,8 @@ function cargarControlComercialActual(json, background) {
   CONTROL_RAW = json.control_raw; PRESUP_VENTA = json.presupuesto_venta; PRESUP_CMB = json.presupuesto_cmb;
   BAGO_MARCAS_INV = json.bago_marcas_inv; BAGO_MARCAS_PRESUP = json.bago_marcas_presup;
   DATA = {clientes: [], bago: []};
-  if (!MESES_CC_SELECCIONADOS.length) initMesesCC(); else renderPillsMesesCC();
-  if (!MESES_BAGO_SELECCIONADOS.length) initMesesBago(); else renderPillsMesesBago();
+  if (!background || !MESES_CC_SELECCIONADOS.length) initMesesCC(); else renderPillsMesesCC();
+  if (!background || !MESES_BAGO_SELECCIONADOS.length) initMesesBago(); else renderPillsMesesBago();
   aplicarControlComercialReal();
   renderTablas(DATA); renderKPIsAgencia(DATA.agencia);
   mostrarAvisoComercial('');
