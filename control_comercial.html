@@ -977,7 +977,6 @@ td {border-bottom-color:rgba(255,255,255,.09);}
 /* ═══════════════════════════════════════════════════════════
    DATOS & CONFIGURACIÓN
 ═══════════════════════════════════════════════════════════ */
-const API_URL    = 'https://script.google.com/macros/s/AKfycbyJ7ziLiqqBqpld84Rjybve2ZCMIasb2SRUFu2hLAKPHhoazEyLuD3Sq0SRMPffuX22yQ/exec'; // Script Control Comercial
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby4ehS9ji61cIJnsimllYTVZtjXYTXwPbNtRpMp5494j2O5_mtcgM9huIPsuv0vY-zUEA/exec'; // Script Rentabilidad (GET+POST)
 const WEBHOOK_URL = '';
 
@@ -1450,7 +1449,7 @@ function renderGauge(svgId, pct, color, negative) {
   // SVGs are 80x80, r=30, center=40,40
   const r = 30, cx = 40;
   const circ = 2 * Math.PI * r;
-  const absPct = Math.min(Math.abs(isNaN(pct)?0:pct), 100);
+  const absPct = Math.min(Math.abs(Number.isFinite(pct)?pct:0), 100);
   const dash = (absPct / 100) * circ;
   const offset = circ - dash;
   const arc = svg.querySelector('.gauge-arc');
@@ -1471,12 +1470,12 @@ function getGaugeColor(val, type) {
   if (type === 'pct_deviation') {
     // Vs Presup, Vs CMB Presup
     const v = parseFloat(val);
-    if (isNaN(v)) return '#606060';
+    if (!Number.isFinite(v)) return '#606060';
     return v <= -10 ? '#ff4455' : v <= -1 ? '#f5c400' : '#00c853';
   }
   if (type === 'cmb_pct') {
     const v = parseFloat(String(val).replace('%',''));
-    if (isNaN(v)) return '#606060';
+    if (!Number.isFinite(v)) return '#606060';
     return v <= 30 ? '#ff4455' : v <= 35 ? '#f5c400' : '#00c853';
   }
   if (type === 'consumido') return '#888780';
@@ -1485,8 +1484,9 @@ function getGaugeColor(val, type) {
 
 function renderKPIsGauge(data, prefix) {
   // data: {inv, presup, vs, consumidoAnual, presupAnual, cmb, cmbPct, cmbPresup, vsCmb}
-  const fmt = (v) => v != null ? '$' + (parseFloat(v)/1000).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
-  const fmtPct = (v) => v != null ? (parseFloat(v)>=0?'+':'')+parseFloat(v).toFixed(1)+'%' : '—';
+  const numero = v => v === null || v === undefined || v === '' ? NaN : Number(String(v).replace('%','').replace(',','.'));
+  const fmt = v => Number.isFinite(numero(v)) ? '$' + (numero(v)/1000).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+  const fmtPct = v => Number.isFinite(numero(v)) ? (numero(v)>=0?'+':'')+numero(v).toFixed(1)+'%' : '—';
 
   // Cards
   const setEl = (id, val) => { const e=document.getElementById(id); if(e) e.textContent=val; };
@@ -1505,25 +1505,25 @@ function renderKPIsGauge(data, prefix) {
   };
 
   // Gauge: Vs Presup
-  const vs = parseFloat(data.vs);
+  const vs = numero(data.vs);
   const vsColor = getGaugeColor(vs, 'pct_deviation');
   renderGauge(prefix+'GaugeVs', vs, vsColor, vs < 0);
   setGaugeText(prefix+'GaugeVs', fmtPct(vs), vsColor);
 
   // Gauge: CMB %
-  const cmbP = parseFloat(String(data.cmbPct||'').replace('%',''));
+  const cmbP = numero(data.cmbPct);
   const cmbColor = getGaugeColor(cmbP, 'cmb_pct');
   renderGauge(prefix+'GaugeCmbPct', cmbP, cmbColor, false);
   setGaugeText(prefix+'GaugeCmbPct', isNaN(cmbP)?'—':cmbP.toFixed(1)+'%', cmbColor);
 
   // Gauge: Vs CMB Presup
-  const vsCmb = parseFloat(String(data.vsCmb||'').replace('%','').replace(',','.'));
+  const vsCmb = numero(data.vsCmb);
   const vsCmbColor = getGaugeColor(vsCmb, 'pct_deviation');
   renderGauge(prefix+'GaugeVsCmb', vsCmb, vsCmbColor, vsCmb < 0);
   setGaugeText(prefix+'GaugeVsCmb', fmtPct(vsCmb), vsCmbColor);
 
   // Gauge: Consumido Anual (siempre derecha, gris)
-  const cons = parseFloat(data.consumidoAnual);
+  const cons = numero(data.consumidoAnual);
   renderGauge(prefix+'GaugeCons', cons, '#888780', false);
   setGaugeText(prefix+'GaugeCons', isNaN(cons)?'—':cons.toFixed(1)+'%', '#888780');
 }
@@ -2596,6 +2596,48 @@ function verificarIntegridadFees(json) {
   else console.log('[Fees] integridad OK — Sheet vs endpoint concilian');
 }
 
+function mostrarAvisoComercial(mensaje) {
+  const page = document.getElementById('page-comercial');
+  if (!page) return;
+  let aviso = document.getElementById('avisoDatosComercial');
+  if (!mensaje) { if (aviso) aviso.remove(); return; }
+  if (!aviso) {
+    aviso = document.createElement('div'); aviso.id = 'avisoDatosComercial';
+    aviso.setAttribute('role','alert');
+    aviso.style.cssText = 'margin:0 0 14px;padding:12px;border:1px solid #ff4455;border-radius:6px;background:rgba(255,68,85,.12);color:#ff8a95;font-size:13px';
+    page.prepend(aviso);
+  }
+  aviso.textContent = mensaje;
+  if (!DATA) {
+    document.getElementById('periodoLabel').textContent = 'Datos no disponibles';
+    document.getElementById('tbodyClientes').innerHTML = '<tr><td colspan="11">No se pudo completar la lectura del Sheet. Reintentaremos automáticamente.</td></tr>';
+    document.getElementById('tbodyBago').innerHTML = '<tr><td colspan="7">Datos no disponibles.</td></tr>';
+  }
+}
+function cargarControlComercialActual(json, background) {
+  for (const campo of ['control_raw','presupuesto_venta','presupuesto_cmb','bago_marcas_inv','bago_marcas_presup']) {
+    if (!json || !json[campo] || typeof json[campo] !== 'object' || Array.isArray(json[campo])) throw new Error('Falta ' + campo + ' en la fuente actual');
+  }
+  if (!Object.keys(json.control_raw['Total Agencia'] || {}).length) throw new Error('La fuente actual no incluye Total Agencia');
+  if (!Object.keys(json.presupuesto_venta['Total Agencia'] || {}).length || !Object.keys(json.presupuesto_cmb['Total Agencia'] || {}).length) throw new Error('Faltan presupuestos de Total Agencia');
+  for (const meses of Object.values(json.control_raw)) for (const fila of Object.values(meses)) {
+    for (const campo of ['inv','cmb','ingresos']) if (!Number.isFinite(fila[campo])) throw new Error('Dato inválido: Control_Raw / ' + campo);
+  }
+  for (const campo of ['presupuesto_venta','presupuesto_cmb','bago_marcas_inv','bago_marcas_presup']) {
+    for (const meses of Object.values(json[campo])) for (const valor of Object.values(meses)) {
+      if (!Number.isFinite(valor)) throw new Error('Dato inválido: ' + campo);
+    }
+  }
+  CONTROL_RAW = json.control_raw; PRESUP_VENTA = json.presupuesto_venta; PRESUP_CMB = json.presupuesto_cmb;
+  BAGO_MARCAS_INV = json.bago_marcas_inv; BAGO_MARCAS_PRESUP = json.bago_marcas_presup;
+  DATA = {clientes: [], bago: []};
+  if (!MESES_CC_SELECCIONADOS.length) initMesesCC(); else renderPillsMesesCC();
+  if (!MESES_BAGO_SELECCIONADOS.length) initMesesBago(); else renderPillsMesesBago();
+  aplicarControlComercialReal();
+  renderTablas(DATA); renderKPIsAgencia(DATA.agencia);
+  mostrarAvisoComercial('');
+}
+
 let cargaDatosEnCurso = false;
 let ultimaLecturaDatos = 0;
 
@@ -2603,29 +2645,15 @@ async function loadData({background = false} = {}) {
   if (cargaDatosEnCurso) return;
   cargaDatosEnCurso = true;
   let lecturaCompleta = true;
+  let comercialActualizado = false;
   const estadoDatos = document.getElementById('estadoActualizacionDatos');
   if (estadoDatos) estadoDatos.textContent = 'Actualizando datos…';
   try {
-  // Control Comercial
-  try {
-    const raw = await fetchConRetry(API_URL);
-    DATA = raw;
-    if (raw.periodo) document.getElementById('periodoLabel').textContent = raw.periodo;
-    renderTablas(raw);
-    if (raw.agencia) renderKPIsAgencia(raw.agencia);
-  } catch(e) {
-    lecturaCompleta = false;
-    console.error('loadData error:', e);
-    if (!background) {
-    document.getElementById('tbodyClientes').innerHTML = '<tr class="loading-row"><td colspan="11" style="color:#ff4455">No se pudo conectar: '+e.message+'</td></tr>';
-    document.getElementById('tbodyBago').innerHTML     = '<tr class="loading-row"><td colspan="7" style="color:#ff4455">Error de conexion: '+e.message+'</td></tr>';
-    document.getElementById('periodoLabel').textContent = 'Sin conexion';
-    }
-  }
-
   // Rentabilidad (script nuevo - GET)
   try {
     const json = await fetchConRetry(SCRIPT_URL);
+    cargarControlComercialActual(json, background);
+    comercialActualizado = true;
 
     if (json.costos && Object.keys(json.costos).length > 0) {
       Object.entries(json.costos).forEach(([puesto, meses]) => {
@@ -2718,11 +2746,6 @@ async function loadData({background = false} = {}) {
         Object.entries(meses).forEach(([mes, valor]) => { TABLA_COSTOS_SOCIAL[puesto][mes] = valor; });
       });
     }
-    if (json.control_raw)       CONTROL_RAW  = json.control_raw;
-    if (json.presupuesto_venta) PRESUP_VENTA = json.presupuesto_venta;
-    if (json.presupuesto_cmb)   PRESUP_CMB   = json.presupuesto_cmb;
-    if (json.bago_marcas_inv)    BAGO_MARCAS_INV    = json.bago_marcas_inv;
-    if (json.bago_marcas_presup) BAGO_MARCAS_PRESUP = json.bago_marcas_presup;
     DOTACION_BAGO_BRANDING = json.dotacion_bago_branding || null;
     COSTOS_BIG7_LEIDOS = !!json.costos_big7_auto && Object.keys(json.costos_big7_auto).length > 0;
     if (json.fte_big7_auto)    CLIENTES_FTE  = json.fte_big7_auto;
@@ -2737,9 +2760,6 @@ async function loadData({background = false} = {}) {
     verificarIntegridadFees(json);
     if (json.fte_vendido_perf_auto)   FTE_VENDIDO_PERF   = json.fte_vendido_perf_auto;
     if (json.fte_vendido_social_auto) FTE_VENDIDO_SOCIAL = json.fte_vendido_social_auto;
-    if (!background) { initMesesCC(); initMesesBago(); }
-    else { renderPillsMesesCC(); renderPillsMesesBago(); }
-    aplicarControlComercialReal();
 
     console.log('Rentabilidad cargada desde Sheet');
     cargarDatosComercialDesdeSheet(json);
@@ -2762,6 +2782,7 @@ async function loadData({background = false} = {}) {
     }, 100);
   } catch(e) {
     lecturaCompleta = false;
+    if (!comercialActualizado) mostrarAvisoComercial('No se pudieron actualizar los datos: ' + e.message + (DATA ? '. Se conserva la última lectura correcta; puede estar desactualizada.' : '. No hay datos verificados para mostrar.'));
     COSTOS_BIG7_LEIDOS = false;
     mostrarAvisoCostosBig7(['No se pudieron actualizar los salarios: ' + e.message]);
     console.warn('Rentabilidad sin conexion, usando datos locales:', e.message);
@@ -3797,7 +3818,7 @@ function cargarDatosComercialDesdeSheet(json) {
     const ordenado = MESES_COMERCIAL.filter(m => mesesConDatos.includes(m));
     const mesReciente = ordenado[ordenado.length - 1];
     MES_MODAL = mesReciente;
-    renderTablasDesdeLocal(mesReciente);
+    if (!Object.keys(CONTROL_RAW).length) renderTablasDesdeLocal(mesReciente);
   }
 }
 
