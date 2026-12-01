@@ -552,7 +552,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     </div>
   <div style="width:1px;background:#222;margin:8px 0;flex-shrink:0"></div>
   <div style="flex:1;padding:16px 16px;display:flex;flex-direction:column;align-items:center">
-      <div style="font-size:13px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;text-align:center">Big 7</div>
+      <div style="font-size:13px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;text-align:center">Tier 1-2-3</div>
       <div style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;width:100%">
         <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
           <svg id="b7GaugeVs" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Vs Presup.">
@@ -669,7 +669,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
 
     <div class="bottom-grid">
       <div class="mini-card">
-        <div class="mini-card-title">Directores · Big Seven</div>
+        <div class="mini-card-title">Directores · Tier 1-2-3</div>
         <div class="dir-row"><div><div class="dir-row-name"><span class="dir-dot" style="background:#e02020"></span>Mercedes Silva (Mechi)</div><div class="dir-row-clients">Bagó (cuenta total)</div></div></div>
         <div class="dir-row"><div><div class="dir-row-name"><span class="dir-dot" style="background:#4488ff"></span>Daniela Kravanja (Dani)</div><div class="dir-row-clients">Banco Patagonia · La Paulina · Pfizer · Marfrig</div></div></div>
         <div class="dir-row"><div><div class="dir-row-name"><span class="dir-dot" style="background:#00c853"></span>Juan Pablo Echeverría (JP)</div><div class="dir-row-clients">McCain · Escorial · Universal Assistance</div></div></div>
@@ -684,6 +684,51 @@ td {border-bottom-color:rgba(255,255,255,.09);}
 
 
   </div><!-- /page-comercial -->
+  <section class="page active" id="page-rentabilidad" aria-labelledby="tier-historico" style="margin-top:44px;border-top:1px solid var(--border);padding-top:28px">
+    <div class="section-header"><div><h2 class="section-title" id="tier-historico">Tier 1-2-3</h2><div class="section-sub">📌 Corte histórico · Enero a octubre 2026 · Horas y costos hasta octubre · ARS en millones</div></div></div>
+
+    <!-- ── SUB-TAB: CONSOLIDADO ── -->
+    <div id="rent-consolidado" class="rent-section">
+
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+        <span class="filter-label">Meses</span>
+        <div id="mesSelectorRent" style="display:none"></div>
+      </div>
+
+      <div id="periodoTier" class="section-sub" style="margin-bottom:12px"></div>
+      <div class="kpis" id="kpisRent"></div>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button id="btnOHEquipo" onclick="toggleTierOH()" style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 18px;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.5px">Con OH</button>
+      </div>
+      <div class="section-header">
+        <div><div class="section-title">Tabla Consolidada · Rentabilidad</div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div class="section-sub">CMB = Venta Facturable + Honorarios + Fees − Compra Indirecta · CMO % = CMO $ / Inv. Período</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#666;white-space:nowrap"><div style="width:8px;height:8px;border-radius:50%;background:#ff4455;flex-shrink:0"></div>CMO % &lt; 30%</div>
+          <div style="width:1px;height:12px;background:#333"></div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#666;white-space:nowrap"><div style="width:8px;height:8px;border-radius:50%;background:#f5c400;flex-shrink:0"></div>30% – 35%</div>
+          <div style="width:1px;height:12px;background:#333"></div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#666;white-space:nowrap"><div style="width:8px;height:8px;border-radius:50%;background:#00c853;flex-shrink:0"></div>&gt; 35%</div>
+        </div>
+      </div></div>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr>
+            <th>Cliente</th>
+            <th class="num">CMB</th>
+            <th class="num">Costo Equipo</th>
+            <th class="num">CMO $</th>
+            <th class="num">CMO %</th>
+            <th>Con OH</th>
+          </tr></thead>
+          <tbody id="tbodyConsolidado"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
 </div>
 <script>
 const CORTE = {"anio":2026,"meses":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre"],"capturado":"2026-12-01T17:11:18.639Z","presupuesto_anual_completo":true,"control_raw":{"Total Agencia":{"2026-1":{"inv":266301639.74389,"cmb":77721720.36691548,"ingresos":295930808.71348697},"2026-2":{"inv":723543621.6608402,"cmb":288402774.4709636,"ingresos":761264259.5433412},"2026-3":{"inv":2236211626.4272637,"cmb":1063001093.7128681,"ingresos":2307758559.941327},"2026-4":{"inv":2170565001.3748646,"cmb":1023220523.6499206,"ingresos":2234065730.343162},"2026-5":{"inv":2818118624.286261,"cmb":1434210191.3788712,"ingresos":3145282784.919913},"2026-6":{"inv":1046706338.2820799,"cmb":297931444.5289925,"ingresos":1116652685.9660583},"2026-7":{"inv":838059809.9860015,"cmb":259524466.4101274,"ingresos":891033340.1608301},"2026-8":{"inv":2540344123.8538194,"cmb":1106668117.6126583,"ingresos":2633512697.9892426},"2026-9":{"inv":3239941739.227569,"cmb":1472121071.4957123,"ingresos":3345804061.812686},"2026-10":{"inv":4866493485.031294,"cmb":2057745211.3726943,"ingresos":4992587731.453249},"2026-11":{"inv":4146524681.1564107,"cmb":1670592217.05019,"ingresos":4270434074.9817643}},"Bagó":{"2026-1":{"inv":136446344.57999998,"cmb":19541659.653200008,"ingresos":141023998.36320004},"2026-2":{"inv":572864821.4200002,"cmb":249077739.99050003,"ingresos":583514527.6730003},"2026-3":{"inv":1647159263.2176402,"cmb":806211546.4792708,"ingresos":1673115571.0230215},"2026-4":{"inv":1597709127.0540006,"cmb":799571908.1522831,"ingresos":1623817827.700423},"2026-5":{"inv":1231315271.7338102,"cmb":795639561.350429,"ingresos":1493109903.1156707},"2026-6":{"inv":232997978.90974003,"cmb":43556737.600389615,"ingresos":242317898.0661296},"2026-7":{"inv":360494914.2527301,"cmb":108853708.8290092,"ingresos":371131177.0547391},"2026-8":{"inv":1192691444.5512702,"cmb":572328450.6685508,"ingresos":1214689777.2487996},"2026-9":{"inv":1968404094.5257602,"cmb":961613691.8153955,"ingresos":2001718162.5017798},"2026-10":{"inv":1832528352.5046709,"cmb":801850309.607384,"ingresos":1866482284.9146698},"2026-11":{"inv":992555448.5364197,"cmb":339260555.87536865,"ingresos":1016845353.8694148}},"Banco Patagonia":{"2026-1":{"inv":5259746.121,"cmb":78896.19181499987,"ingresos":5338642.312814999},"2026-2":{"inv":15516341.069999998,"cmb":1388516.0360499998,"ingresos":15749086.186050002},"2026-3":{"inv":75351720.85394001,"cmb":26959390.687449098,"ingresos":76481996.66674909},"2026-4":{"inv":41875667.711090006,"cmb":9024849.454706348,"ingresos":42503802.72675635},"2026-5":{"inv":104836666.33171998,"cmb":16270132.096509796,"ingresos":106409216.3266958},"2026-6":{"inv":136011539.60999998,"cmb":31595579.504150003,"ingresos":138051712.70415002},"2026-7":{"inv":93525647.10999998,"cmb":19038333.174150005,"ingresos":94928531.81665},"2026-8":{"inv":41162392.94039999,"cmb":10869559.759231247,"ingresos":43026180.293106},"2026-9":{"inv":56488757.754000016,"cmb":16130529.74236,"ingresos":58724333.11086001},"2026-10":{"inv":1602313706.2214406,"cmb":723519340.3034958,"ingresos":1627513078.7293117},"2026-11":{"inv":941614947.8535999,"cmb":376090420.203464,"ingresos":955619172.0714039}},"La Paulina":{"2026-1":{"inv":15023087,"cmb":611654.6200000002,"ingresos":15473779.61},"2026-2":{"inv":9054095,"cmb":1077229.77,"ingresos":9325717.85},"2026-3":{"inv":87725258.63,"cmb":23347773.178899996,"ingresos":90357016.38890001},"2026-4":{"inv":1804984,"cmb":75103.10999999999,"ingresos":1859133.52},"2026-5":{"inv":429894885.52,"cmb":181276100.51959997,"ingresos":442791732.0856},"2026-6":{"inv":167773336.63599002,"cmb":36793457.5574702,"ingresos":172806536.73506972},"2026-7":{"inv":130992392.32022002,"cmb":30862527.666826595,"ingresos":134922164.08982658},"2026-8":{"inv":742392521.9244,"cmb":321950558.8363321,"ingresos":764664297.582132},"2026-9":{"inv":670206213.3393998,"cmb":273907648.6087818,"ingresos":690312399.7395816},"2026-10":{"inv":416867284.9245299,"cmb":161414145.3213658,"ingresos":429373303.4722658},"2026-11":{"inv":603798937.721,"cmb":248265690.7929299,"ingresos":621912905.8526299}},"Pfizer":{"2026-4":{"inv":123565188.41569,"cmb":49279431.70339381,"ingresos":124924805.69048832},"2026-5":{"inv":580282691.1364801,"cmb":239265187.89358962,"ingresos":589523081.8584336},"2026-6":{"inv":98116081.45,"cmb":21929840.241500005,"ingresos":103214351.15150002}},"McCain":{"2026-1":{"inv":70332264.03199999,"cmb":30403975.9285985,"ingresos":71744084.59328},"2026-2":{"inv":44749206.72,"cmb":14401948.2688,"ingresos":45820454.988800004},"2026-3":{"inv":32707870.34,"cmb":13571640.6636,"ingresos":33922795.1536},"2026-4":{"inv":35450531.93931,"cmb":4356303.7973323995,"ingresos":36775823.2168824},"2026-5":{"inv":50772470.95916001,"cmb":15954689.197460901,"ingresos":52709979.7975264},"2026-6":{"inv":86010246.47999999,"cmb":28810681.659199998,"ingresos":88729486.33919999},"2026-7":{"inv":5827985.37,"cmb":1809559.4148000001,"ingresos":5961444.7848000005},"2026-8":{"inv":148748435.793,"cmb":49767638.319970004,"ingresos":154598713.22472003},"2026-9":{"inv":69158373.1,"cmb":38280735.72400001,"ingresos":70199978.02399999},"2026-10":{"inv":442919981.56,"cmb":206218236.50239995,"ingresos":451746028.22239995},"2026-11":{"inv":243435684,"cmb":111526957.06,"ingresos":248222259.51}},"Escorial":{"2026-1":{"inv":2227009.88,"cmb":4215882.178,"ingresos":6439126.868},"2026-2":{"inv":2159939.35,"cmb":4531585.525,"ingresos":6684502.565},"2026-3":{"inv":193660485.36,"cmb":108159562.96700001,"ingresos":203547270.801},"2026-4":{"inv":222254819.44,"cmb":116237220.46700001,"ingresos":232875688.88900003},"2026-5":{"inv":227182587.44,"cmb":122188078.941,"ingresos":237348454.48900002},"2026-6":{"inv":136475975.202,"cmb":66667754.73719999,"ingresos":148548870.84345},"2026-7":{"inv":79272840.03673999,"cmb":39276538.89078901,"ingresos":88802455.750414},"2026-8":{"inv":1403590.7,"cmb":4804650.0600000005,"ingresos":6197204.77},"2026-9":{"inv":32703341.12000001,"cmb":20925027.95425001,"ingresos":38663308.27325001},"2026-10":{"inv":37559928.15,"cmb":18580763.790999997,"ingresos":44702998.4675},"2026-11":{"inv":42308386.05,"cmb":19131879.5852,"ingresos":50046359.72625001}},"Universal Assistance":{"2026-2":{"inv":15756454.41,"cmb":2914944.06435,"ingresos":16307930.31435},"2026-3":{"inv":64086121.4125,"cmb":21315832.4344375,"ingresos":66329135.661937505},"2026-4":{"inv":96218280.59,"cmb":22940034.78565,"ingresos":99585920.41065},"2026-5":{"inv":124528060.8925,"cmb":31349435.5053375,"ingresos":130123892.5378375},"2026-6":{"inv":71945390.7975,"cmb":22372912.403262503,"ingresos":75192151.72076249},"2026-7":{"inv":99045666.50499998,"cmb":30847238.311824977,"ingresos":104068756.29822497},"2026-8":{"inv":185111530.4125,"cmb":42202094.113887504,"ingresos":193048382.6897875},"2026-9":{"inv":231783636.8025,"cmb":74745796.95903753,"ingresos":241369760.2169375},"2026-10":{"inv":210595456.835,"cmb":68272935.45932502,"ingresos":219186347.753925},"2026-11":{"inv":191793639.87,"cmb":61339768.28107001,"ingresos":198506417.26545}},"Novo Nordisk":{"2026-1":{"inv":4502014.989999999,"cmb":765342.5399999999,"ingresos":5267357.529999999},"2026-2":{"inv":9206767.72,"cmb":3761780.5430000005,"ingresos":11219432.96},"2026-3":{"inv":47433476.695499994,"cmb":21401714.184074998,"ingresos":55497167.7355},"2026-5":{"inv":21635778.17,"cmb":8627364.193728,"ingresos":25450922.663000003},"2026-6":{"inv":57234260.57,"cmb":21641973.808516003,"ingresos":67409116.0085},"2026-7":{"inv":13038512.8,"cmb":5102398.1,"ingresos":14994289.719999999},"2026-8":{"inv":56745578.688,"cmb":27516086.555000003,"ingresos":65257415.4912},"2026-9":{"inv":67110747.4786,"cmb":32235268.238580003,"ingresos":80009493.83689},"2026-10":{"inv":39575433.3582,"cmb":15076220.040430004,"ingresos":46078422.44043},"2026-11":{"inv":73641942,"cmb":26434698.98,"ingresos":87570695.4}},"Marfrig":{"2026-3":{"inv":7544605.720000001,"cmb":1131690.8580000019,"ingresos":8676296.578000002},"2026-4":{"inv":7866362,"cmb":1179954.3000000007,"ingresos":9046316.3},"2026-5":{"inv":7866221.619999999,"cmb":1179933.242999998,"ingresos":9046154.862999998},"2026-6":{"inv":7868183.87,"cmb":1253072.1405000007,"ingresos":9048411.4505},"2026-7":{"inv":7867098,"cmb":1180064.6999999993,"ingresos":9047162.7},"2026-8":{"inv":2236462.42,"cmb":335469.3629999999,"ingresos":2571931.783},"2026-9":{"inv":6956515,"cmb":1043477.25,"ingresos":7999992.25},"2026-10":{"inv":15541336,"cmb":5490628.472000001,"ingresos":16370796.4},"2026-11":{"inv":949979892.0283103,"cmb":445121518.1609082,"ingresos":963973711.3782862}},"Goodyear":{"2026-2":{"inv":0,"cmb":0,"ingresos":0},"2026-3":{"inv":41850200,"cmb":21077567.325,"ingresos":42687204},"2026-4":{"inv":0,"cmb":0,"ingresos":0},"2026-6":{"inv":0,"cmb":0,"ingresos":0},"2026-8":{"inv":45591380.07,"cmb":18025846.604900002,"ingresos":46982776.6749},"2026-11":{"inv":48178000,"cmb":21290740,"ingresos":49341560}},"Loma Negra":{"2026-8":{"inv":68235645,"cmb":32959403.055,"ingresos":68235645},"2026-9":{"inv":49380222,"cmb":23176331.169999998,"ingresos":49380222}},"Molino Cañuelas":{"2026-1":{"inv":4917641.46085,"cmb":590116.9753019998,"ingresos":5507758.436152},"2026-2":{"inv":6148717.71084,"cmb":760274.2532636006,"ingresos":6886563.8361408},"2026-3":{"inv":7522640.2078100005,"cmb":912245.2229855999,"ingresos":8425357.0327472},"2026-4":{"inv":5869242.86824,"cmb":717828.5013631999,"ingresos":6573552.0124288},"2026-5":{"inv":6778284.83797,"cmb":826028.6790164,"ingresos":7591679.0185264},"2026-6":{"inv":7572863.916218,"cmb":917503.94754416,"ingresos":8481607.58616416},"2026-7":{"inv":7148793.623860001,"cmb":860298.9226579203,"ingresos":8006648.8587232},"2026-8":{"inv":6148840.64456,"cmb":745050.0937272003,"ingresos":6886701.521907199},"2026-9":{"inv":8307891.017309999,"cmb":1004494.1833072002,"ingresos":9304837.939387199},"2026-10":{"inv":9216688.127453001,"cmb":1106002.57529436,"ingresos":10322690.70274736},"2026-11":{"inv":10464798.42708,"cmb":1255775.8112496,"ingresos":11720574.238329599}}},"presupuesto_venta":{"Total Agencia":{"Enero":264428.36000000004,"Febrero":730242.5299999998,"Marzo":2254700.89,"Abril":2180759.76,"Mayo":2862369.3000000003,"Junio":1071247.06,"Julio":1179355.87,"Agosto":3802445.68,"Septiembre":3624344.1600000006,"Octubre":3974339.6399999997,"Noviembre":1832021.67,"TOTAL":25290446.679999996},"Bagó":{"Enero":136435.09,"Febrero":572864.82,"Marzo":1647159.26,"Abril":1604742.39,"Mayo":1231315.27,"Junio":247143.43,"Julio":518547.47,"Agosto":1759747.86,"Septiembre":1452614.04,"Octubre":1229474.16,"Noviembre":630194.93,"TOTAL":11333125.339999998},"Banco Patagonia":{"Enero":5259.75,"Febrero":15516.34,"Marzo":75351.72,"Abril":41875.67,"Mayo":104836.67,"Junio":136011.54,"Julio":100000,"Agosto":100000,"Septiembre":1000000,"Octubre":1500000,"Noviembre":100000,"TOTAL":3278851.69},"La Paulina":{"Enero":15023.09,"Febrero":9054.1,"Marzo":105741.55,"Abril":1804.98,"Mayo":429894.89,"Junio":167773.34,"Julio":213194.86,"Agosto":1300670.72,"Septiembre":445310.62,"Octubre":445092.96,"Noviembre":324172.96,"TOTAL":3669635.07},"Pfizer":{"Enero":0,"Febrero":0,"Marzo":0,"Abril":123565.19,"Mayo":580282.69,"Junio":98116.08,"Julio":2650,"Agosto":0,"Septiembre":0,"Octubre":0,"Noviembre":0,"TOTAL":804613.9599999998},"McCain":{"Enero":70543.46,"Febrero":48989.46,"Marzo":32707.87,"Abril":35450.53,"Mayo":50772.47,"Junio":86010.25,"Julio":6400,"Agosto":143750,"Septiembre":240000,"Octubre":240000,"Noviembre":240000,"TOTAL":1422624.04},"Escorial":{"Enero":2227.01,"Febrero":2159.94,"Marzo":193660.49,"Abril":222568.32,"Mayo":227182.59,"Junio":136475.98,"Julio":80969.32,"Agosto":61885.09,"Septiembre":83961.6,"Octubre":77290.53,"Noviembre":42308.39,"TOTAL":1155689.2599999998},"Universal Assistance":{"Enero":-787.23,"Febrero":15337.06,"Marzo":63518.44,"Abril":97205.35,"Mayo":161224.01,"Junio":77386.08,"Julio":163111.04,"Agosto":173549.71,"Septiembre":158014.14,"Octubre":164706.99,"Noviembre":177570.39,"TOTAL":1384465.12},"Novo Nordisk":{"Enero":0,"Febrero":9206.77,"Marzo":47433.48,"Abril":0,"Mayo":25434.3,"Junio":57234.26,"Julio":16000,"Agosto":100000,"Septiembre":100000,"Octubre":100000,"Noviembre":100000,"TOTAL":705308.81},"Marfrig":{"Enero":0,"Febrero":0,"Marzo":7544.61,"Abril":7866.36,"Mayo":7866.22,"Junio":7868.18,"Julio":7868.18,"Agosto":7868.18,"Septiembre":7868.18,"Octubre":130000,"Noviembre":130000,"TOTAL":439749.91000000003},"Goodyear":{"Enero":0,"Febrero":0,"Marzo":41850.2,"Abril":0,"Mayo":0,"Junio":0,"Julio":0,"Agosto":0,"Septiembre":0,"Octubre":0,"Noviembre":0,"TOTAL":191850.2},"Loma Negra":{"Enero":0,"Febrero":0,"Marzo":0,"Abril":0,"Mayo":0,"Junio":0,"Julio":0,"Agosto":67199.12,"Septiembre":48800.58,"Octubre":0,"Noviembre":0,"TOTAL":115999.7},"Molino Cañuelas":{"Enero":4917.64,"Febrero":6148.72,"Marzo":7522.64,"Abril":5869.24,"Mayo":6778.28,"Junio":7574.57,"Julio":7500,"Agosto":7500,"Septiembre":7500,"Octubre":7500,"Noviembre":7500,"TOTAL":83811.09}},"presupuesto_cmb":{"Total Agencia":{"Enero":88078.15999999999,"Febrero":305038.99,"Marzo":1070121.9,"Abril":1033259.6799999999,"Mayo":1193523.28,"Junio":275869.1,"Julio":491810.52999999997,"Agosto":1812139.0799999998,"Septiembre":1752085.99,"Octubre":1894900.2299999997,"Noviembre":791965.4800000001},"Bagó":{"Enero":21716.849999999995,"Febrero":257191.69999999992,"Marzo":805762.65,"Abril":799497.3899999999,"Mayo":552422.17,"Junio":42716.740000000005,"Julio":265844.99999999994,"Agosto":885380.42,"Septiembre":732344.41,"Octubre":622201.34,"Noviembre":321808.22000000003},"Banco Patagonia":{"Enero":-97.48999999999998,"Febrero":2578.5200000000004,"Marzo":26948.690000000002,"Abril":9024.86,"Mayo":15017.339999999993,"Junio":30973.270000000004,"Julio":20789.679999999993,"Agosto":20789.679999999993,"Septiembre":485000,"Octubre":727620,"Noviembre":20909.679999999993},"La Paulina":{"Enero":1402.3399999999997,"Febrero":1077.2300000000005,"Marzo":23994.340000000004,"Abril":2403.7000000000003,"Mayo":180331.49000000002,"Junio":35970.14,"Julio":71831.56999999998,"Agosto":663342.0599999999,"Septiembre":227108.42,"Octubre":226997.41000000003,"Noviembre":145877.83000000002},"Pfizer":{"Enero":0,"Febrero":0,"Marzo":0,"Abril":48897.44000000001,"Mayo":236578.68999999994,"Junio":21929.840000000007,"Julio":2650,"Agosto":0,"Septiembre":0,"Octubre":0,"Noviembre":0},"McCain":{"Enero":29439.510000000006,"Febrero":15411.410000000002,"Marzo":13523.979999999998,"Abril":3681.29,"Mayo":16252.22,"Junio":26791.939999999995,"Julio":2074.09,"Agosto":61812.5,"Septiembre":127200,"Octubre":127200,"Noviembre":127200},"Escorial":{"Enero":4215.89,"Febrero":4531.58,"Marzo":108030.53999999998,"Abril":115232.75,"Mayo":121793.47,"Junio":66091,"Julio":47759.46000000001,"Agosto":39172.86,"Septiembre":50284.670000000006,"Octubre":46499.47,"Noviembre":27718.879999999997},"Universal Assistance":{"Enero":-106.15000000000002,"Febrero":3844.9399999999996,"Marzo":19466.270000000004,"Abril":23518.090000000007,"Mayo":31194.32000000001,"Junio":5786.879999999996,"Julio":32775.65000000001,"Agosto":37373.19999999999,"Septiembre":34251.47000000001,"Octubre":46147.349999999984,"Noviembre":49556.15},"Novo Nordisk":{"Enero":6032.7,"Febrero":778.3600000000006,"Marzo":21401.720000000005,"Abril":0,"Mayo":8622.369999999999,"Junio":11036.71,"Julio":5046.23,"Agosto":31538.910000000003,"Septiembre":31538.910000000003,"Octubre":35000,"Noviembre":35000},"Marfrig":{"Enero":0,"Febrero":0,"Marzo":1131.69,"Abril":1179.95,"Mayo":1179.93,"Junio":1253.0700000000002,"Julio":1253.0700000000002,"Agosto":1253.0700000000002,"Septiembre":1253.0700000000002,"Octubre":22100,"Noviembre":22100},"Goodyear":{"Enero":0,"Febrero":0,"Marzo":21112.209999999995,"Abril":0,"Mayo":0,"Junio":0,"Julio":0,"Agosto":0,"Septiembre":0,"Octubre":0,"Noviembre":0},"Loma Negra":{"Enero":0,"Febrero":0,"Marzo":0,"Abril":0,"Mayo":0,"Junio":0,"Julio":0,"Agosto":30575.6,"Septiembre":22204.260000000002,"Octubre":0,"Noviembre":0},"Molino Cañuelas":{"Enero":590.12,"Febrero":760.2800000000003,"Marzo":912.2500000000007,"Abril":717.8299999999995,"Mayo":826.0200000000001,"Junio":919.4199999999994,"Julio":1125,"Agosto":1125,"Septiembre":1125,"Octubre":1125,"Noviembre":1125}}};
@@ -999,6 +1044,201 @@ function filtrarDirector(dir, btn) {
   if (DATA) renderTablas(DATA);
 }
 initMesesCC(); aplicarControlComercialReal(); renderTablas(DATA); renderKPIsAgencia(DATA.agencia);
+</script>
+<script id="tier-script">
+const TIER_CORTE = {"meses":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre"],"fte":{"Banco Patagonia":{"Enero":{"SR Branding Analyst":1.5238095238095237,"Branding Coordinator":0.4547619047619048,"SR Media Planner":0.6857142857142857,"Accounts Director":0.2916666666666667,"JR Media Planner":1.2351190476190477},"Febrero":{"SR Branding Analyst":1.9473684210526316,"Branding Coordinator":0.5263157894736842,"SR Media Planner":1.0526315789473684,"Accounts Director":0.19078947368421054,"JR Media Planner":1.325657894736842},"Marzo":{"SR Branding Analyst":2.05,"Branding Coordinator":0.5625,"SR Media Planner":0.675,"Accounts Director":0.24500000000000002,"JR Media Planner":1.7850000000000001},"Abril":{"SR Branding Analyst":2,"Branding Coordinator":0.49874999999999997,"SR Media Planner":0.755,"Accounts Director":0.35500000000000004,"JR Media Planner":1.875},"Mayo":{"SR Branding Analyst":2,"Branding Coordinator":0.510625,"SR Media Planner":1.0325,"Accounts Director":0.24375,"JR Media Planner":1.1243750000000001},"Junio":{"SR Branding Analyst":2.263157894736842,"Branding Coordinator":0.6039473684210527,"SR Media Planner":1.851315789473684,"Accounts Director":0.29605263157894735,"JR Media Planner":0.8980263157894737},"Julio":{"SR Branding Analyst":1.9565217391304348,"Branding Coordinator":0.6043478260869565,"SR Media Planner":1.6065217391304345,"Accounts Director":0.3532608695652174,"JR Media Planner":0.779891304347826},"Agosto":{"SR Branding Analyst":1.9523809523809523,"Branding Coordinator":0.4904761904761905,"SR Media Planner":1.5392857142857144,"Accounts Director":0.330952380952381,"JR Media Planner":0.7172619047619048},"Septiembre":{"SR Branding Analyst":1.6590909090909092,"Branding Coordinator":0.4579545454545455,"SR Media Planner":0.7738636363636363,"Accounts Director":0.19204545454545452,"JR Media Planner":0.7386363636363636},"Octubre":{"SR Branding Analyst":1.7083333333333333,"Branding Coordinator":1.0773809523809523,"SR Media Planner":1.2363095238095236,"Accounts Director":0.19404761904761905,"JR Media Planner":0.09523809523809523}},"La Paulina":{"Enero":{"SR Branding Analyst":1.7976190476190477,"Branding Coordinator":0.5202380952380953,"Accounts Director":0.5392857142857143,"SR Media Planner":0.9535714285714285,"JR Media Planner":1.130952380952381},"Febrero":{"SR Branding Analyst":1.111842105263158,"Branding Coordinator":0.3618421052631579,"Accounts Director":0.3026315789473684,"SR Media Planner":0.9671052631578947,"JR Media Planner":0.6973684210526315},"Marzo":{"SR Branding Analyst":1.61875,"JR Media Planner":0.1125,"Branding Coordinator":0.54125,"Accounts Director":0.3075,"SR Media Planner":0.83125},"Abril":{"SR Branding Analyst":1.5362500000000001,"JR Media Planner":0.74375,"Branding Coordinator":0.6950000000000001,"Accounts Director":0.44375,"SR Media Planner":1.13875},"Mayo":{"SR Branding Analyst":0.43875000000000003,"JR Media Planner":0.70625,"Branding Coordinator":0.5262499999999999,"Accounts Director":0.39875,"SR Media Planner":1.06125},"Junio":{"SR Branding Analyst":1.361842105263158,"JR Media Planner":0.7730263157894737,"Branding Coordinator":0.4934210526315789,"Accounts Director":0.3723684210526315,"SR Media Planner":1.6078947368421055},"Julio":{"SR Branding Analyst":1.5815217391304348,"JR Media Planner":0.657608695652174,"Branding Coordinator":0.4619565217391302,"Accounts Director":0.3065217391304348,"SR Media Planner":1.2206521739130434},"Agosto":{"SR Branding Analyst":1.869047619047619,"JR Media Planner":0.6488095238095238,"Branding Coordinator":0.41190476190476194,"Accounts Director":0.34404761904761905,"SR Media Planner":1.4773809523809522},"Septiembre":{"SR Branding Analyst":1.6136363636363635,"JR Media Planner":0.4431818181818182,"Branding Coordinator":0.5272727272727272,"Accounts Director":0.27272727272727276,"SR Media Planner":1.4011363636363638},"Octubre":{"SR Branding Analyst":1.8928571428571428,"JR Media Planner":0.6273809523809524,"Branding Coordinator":0.5238095238095238,"Accounts Director":0.3464285714285714,"SR Media Planner":1.2214285714285713}},"Pfizer":{"Enero":{"SR Branding Analyst":0.05952380952380952,"Branding Coordinator":0.16071428571428573,"Accounts Director":0.13095238095238096,"JR Media Planner":0.6547619047619048,"SR Media Planner":0.17857142857142858},"Febrero":{"SR Branding Analyst":0.3355263157894737,"Branding Coordinator":0.18421052631578946,"Accounts Director":0.19078947368421054,"SR Media Planner":0.32894736842105265,"JR Media Planner":0.6644736842105263},"Marzo":{"SR Branding Analyst":0.13125,"Branding Coordinator":0.04875000000000001,"Accounts Director":0.11125,"SR Media Planner":0.3525,"JR Media Planner":0.03125},"Abril":{"SR Branding Analyst":0.0625,"JR Media Planner":0.1025,"Branding Coordinator":0.0625,"Accounts Director":0.11000000000000001,"SR Media Planner":0.135},"Mayo":{"SR Branding Analyst":0.625,"Branding Coordinator":0.08875,"Accounts Director":0.09125,"SR Media Planner":0.275,"JR Media Planner":0.39125},"Junio":{"SR Branding Analyst":0.375,"Branding Coordinator":0.07105263157894737,"Accounts Director":0.09342105263157895,"SR Media Planner":0.29473684210526313,"JR Media Planner":0.03289473684210526},"Julio":{"SR Branding Analyst":0.03260869565217391,"Branding Coordinator":0.006521739130434784,"Accounts Director":0.06413043478260871,"SR Media Planner":0.13695652173913045},"Agosto":{"SR Branding Analyst":0.02976190476190476,"Accounts Director":0.06547619047619048,"JR Media Planner":0.44047619047619047},"Septiembre":{"JR Media Planner":0.009090909090909092,"Branding Coordinator":0.05454545454545456,"Accounts Director":0.06363636363636366,"SR Media Planner":0.2727272727272727},"Octubre":{"JR Media Planner":0.002380952380952381,"Branding Coordinator":0.06190476190476191,"Accounts Director":0.05238095238095238,"SR Media Planner":0.32738095238095255}},"McCain":{"Enero":{"SR Media Planner":0.29642857142857143,"Accounts Director":0.125,"JR Media Planner":0.047619047619047616,"SR Branding Analyst":0.5744047619047619,"Branding Coordinator":0.09226190476190477},"Febrero":{"SR Media Planner":0.6480263157894737,"Accounts Director":0.19078947368421054,"JR Media Planner":0.19078947368421054,"SR Branding Analyst":0.6677631578947368,"Branding Coordinator":0.1756578947368421},"Marzo":{"SR Media Planner":0.625,"Accounts Director":0.0375,"JR Media Planner":0.05625,"SR Branding Analyst":0.4875,"Branding Coordinator":0.04375},"Abril":{"SR Media Planner":0.44125,"Accounts Director":0.09875,"JR Media Planner":0.26875,"SR Branding Analyst":0.478125,"Branding Coordinator":0.06875},"Mayo":{"SR Media Planner":0.286875,"Accounts Director":0.1325,"JR Media Planner":0.3125,"SR Branding Analyst":0.51875,"Branding Coordinator":0.1375},"Junio":{"SR Media Planner":0.29605263157894735,"Accounts Director":0.10394736842105264,"JR Media Planner":0.34868421052631576,"SR Branding Analyst":0.6776315789473685,"Branding Coordinator":0.21052631578947367},"Julio":{"SR Media Planner":0.32336956521739146,"Accounts Director":0.13695652173913045,"JR Media Planner":0.358695652173913,"SR Branding Analyst":0.4673913043478261,"Branding Coordinator":0.04076086956521739},"Agosto":{"SR Branding Analyst":0.31547619047619047,"SR Media Planner":0.2833333333333333,"Accounts Director":0.06190476190476191,"JR Media Planner":0.5059523809523809,"Branding Coordinator":0.12023809523809523},"Septiembre":{"SR Branding Analyst":0.3039772727272727,"SR Media Planner":0.3573863636363636,"Accounts Director":0.0465909090909091,"JR Media Planner":0.5284090909090909,"Branding Coordinator":0.06534090909090909},"Octubre":{"SR Branding Analyst":0.4851190476190476,"SR Media Planner":0.30952380952380953,"Accounts Director":0.050000000000000024,"JR Media Planner":0.4642857142857143,"Branding Coordinator":0.047619047619047616}},"Escorial":{"Enero":{"Branding Coordinator":0.24702380952380953,"SR Media Planner":0.6845238095238095,"Accounts Director":0.23214285714285715,"JR Media Planner":0.20238095238095238,"SR Branding Analyst":0.34226190476190477},"Febrero":{"Accounts Director":0.15789473684210525,"JR Media Planner":0.5,"SR Branding Analyst":0.5460526315789473,"Branding Coordinator":0.41578947368421054,"SR Media Planner":0.3256578947368421},"Marzo":{"SR Media Planner":0.03375,"Accounts Director":0.05625,"JR Media Planner":0.75625,"SR Branding Analyst":0.55,"Branding Coordinator":0.503125},"Abril":{"Accounts Director":0.19125,"JR Media Planner":0.63125,"Branding Coordinator":0.0625,"SR Branding Analyst":0.55625,"SR Media Planner":0.0037500000000000007},"Mayo":{"Accounts Director":0.13374999999999998,"JR Media Planner":0.55,"SR Branding Analyst":0.471875,"Branding Coordinator":0.246875,"SR Media Planner":0.0125},"Junio":{"Accounts Director":0.1763157894736842,"JR Media Planner":0.625,"Branding Coordinator":0.15460526315789475,"SR Branding Analyst":0.5526315789473685,"SR Media Planner":0.003289473684210526},"Julio":{"SR Media Planner":0.005434782608695652,"Accounts Director":0.15869565217391302,"JR Media Planner":0.2717391304347826,"Branding Coordinator":0.0625,"SR Branding Analyst":0.3423913043478261},"Agosto":{"SR Branding Analyst":0.23214285714285715,"Accounts Director":0.03214285714285714,"JR Media Planner":0.3630952380952381,"Branding Coordinator":0.10535714285714286,"SR Media Planner":0.0011904761904761906},"Septiembre":{"SR Branding Analyst":0.19318181818181818,"Accounts Director":0.07613636363636364,"JR Media Planner":0.3068181818181818,"Branding Coordinator":0.07954545454545454,"SR Media Planner":0.004545454545454546},"Octubre":{"Accounts Director":0.2571428571428572,"JR Media Planner":0.4107142857142857,"SR Branding Analyst":0.23214285714285715,"Branding Coordinator":0.03571428571428571}},"Universal Assistance":{"Enero":{"SR Media Planner":0.7726190476190476,"Accounts Director":0.22142857142857145,"SR Branding Analyst":0.4255952380952381,"Branding Coordinator":0.044642857142857144},"Febrero":{"SR Media Planner":0.35526315789473684,"Accounts Director":0.17105263157894737,"SR Branding Analyst":0.21710526315789475,"Branding Coordinator":0.04407894736842105},"Marzo":{"SR Media Planner":0.7112499999999999,"Accounts Director":0.0625,"SR Branding Analyst":0.415625,"Branding Coordinator":0.175,"JR Media Planner":0.005},"Abril":{"SR Media Planner":1.0875,"Accounts Director":0.18,"SR Branding Analyst":0.571875,"Branding Coordinator":0.0375,"JR Media Planner":0.24500000000000002},"Mayo":{"SR Media Planner":0.97,"Accounts Director":0.12000000000000002,"SR Branding Analyst":0.40625,"Branding Coordinator":0.1,"JR Media Planner":0.10625},"Junio":{"SR Media Planner":0.7940789473684211,"Accounts Director":0.18421052631578946,"SR Branding Analyst":0.555921052631579,"Branding Coordinator":0.08223684210526316,"JR Media Planner":0.09868421052631579},"Julio":{"SR Media Planner":0.670108695652174,"Accounts Director":0.11956521739130435,"SR Branding Analyst":0.33152173913043476,"Branding Coordinator":0.057065217391304345,"JR Media Planner":0.01630434782608696},"Agosto":{"SR Branding Analyst":0.23511904761904762,"SR Media Planner":0.6523809523809524,"Accounts Director":0.05238095238095238,"Branding Coordinator":0.07738095238095238},"Septiembre":{"SR Branding Analyst":0.5056818181818182,"SR Media Planner":0.5335227272727273,"Accounts Director":0.059090909090909104,"Branding Coordinator":0.028409090909090908},"Octubre":{"SR Branding Analyst":0.4583333333333333,"SR Media Planner":0.6577380952380952,"Accounts Director":0.1595238095238095,"Branding Coordinator":0.05952380952380952}},"Marfrig":{"Enero":{"SR Branding Analyst":0.011904761904761904,"Accounts Director":0.023809523809523808,"SR Media Planner":0.09523809523809523},"Febrero":{"SR Branding Analyst":0.02631578947368421,"Accounts Director":0.03289473684210526},"Marzo":{"SR Branding Analyst":0.36875,"JR Media Planner":0.003125,"Branding Coordinator":0.03125,"Accounts Director":0.11875,"SR Media Planner":0.16875},"Abril":{"SR Branding Analyst":0.1625,"JR Media Planner":0.1125,"Branding Coordinator":0.02,"Accounts Director":0.08625000000000001,"SR Media Planner":0.0625},"Mayo":{"SR Branding Analyst":0.00625,"JR Media Planner":0.11875,"Branding Coordinator":0.07375000000000001,"Accounts Director":0.195,"SR Media Planner":0.11875},"Junio":{"JR Media Planner":0.1513157894736842,"SR Branding Analyst":0.013157894736842105,"Branding Coordinator":0.02631578947368421,"Accounts Director":0.051315789473684204},"Julio":{"JR Media Planner":0.1358695652173913,"SR Branding Analyst":0.10326086956521739,"Branding Coordinator":0.016304347826086956,"Accounts Director":0.011956521739130435},"Agosto":{"JR Media Planner":0.13333333333333333,"SR Branding Analyst":0.05952380952380952,"Branding Coordinator":0.041666666666666664,"SR Media Planner":0.15952380952380954,"Accounts Director":0.10119047619047616},"Septiembre":{"JR Media Planner":0.49090909090909085,"SR Branding Analyst":0.5454545454545454,"Branding Coordinator":0.29431818181818187,"SR Media Planner":1.1238636363636365,"Accounts Director":0.14318181818181816},"Octubre":{"JR Media Planner":0.30952380952380953,"SR Branding Analyst":0.5535714285714286,"Branding Coordinator":0.5607142857142857,"SR Media Planner":0.18095238095238098,"Accounts Director":0.2607142857142857}}},"headcount":{"anio":2026,"fuente":"Dotacion_Bago_Branding","meses":{"Enero":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":1,"SR Media Planner":5,"JR Media Planner":4,"SR Branding Analyst":3,"JR Branding Analyst":2,"Branding Assistant":1},"Febrero":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":1,"SR Media Planner":5,"JR Media Planner":4,"SR Branding Analyst":3,"JR Branding Analyst":2,"Branding Assistant":1},"Marzo":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":1,"SR Media Planner":6,"JR Media Planner":3,"SR Branding Analyst":3,"JR Branding Analyst":2,"Branding Assistant":1},"Abril":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":1,"SR Media Planner":6,"JR Media Planner":3,"SR Branding Analyst":3,"JR Branding Analyst":2,"Branding Assistant":1},"Mayo":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":1,"SR Media Planner":6,"JR Media Planner":3,"SR Branding Analyst":3,"JR Branding Analyst":2,"Branding Assistant":1},"Junio":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":1,"SR Media Planner":6,"JR Media Planner":3,"SR Branding Analyst":3,"JR Branding Analyst":2,"Branding Assistant":1},"Julio":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":1,"SR Media Planner":6,"JR Media Planner":3,"SR Branding Analyst":3,"JR Branding Analyst":2,"Branding Assistant":1},"Agosto":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":1,"SR Media Planner":7,"JR Media Planner":3,"SR Branding Analyst":2,"JR Branding Analyst":2,"Branding Assistant":1},"Septiembre":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":1,"SR Media Planner":5,"JR Media Planner":3,"SR Branding Analyst":2,"JR Branding Analyst":3,"Branding Assistant":1},"Octubre":{"Accounts Director":1,"SR Branding Coordinator":0,"Branding Coordinator":2,"SR Media Planner":5,"JR Media Planner":3,"SR Branding Analyst":2,"JR Branding Analyst":3,"Branding Assistant":1}},"diagnostico":{"ok":true,"errores":[],"meses":{"Enero":{"ok":true,"errores":[]},"Febrero":{"ok":true,"errores":[]},"Marzo":{"ok":true,"errores":[]},"Abril":{"ok":true,"errores":[]},"Mayo":{"ok":true,"errores":[]},"Junio":{"ok":true,"errores":[]},"Julio":{"ok":true,"errores":[]},"Agosto":{"ok":true,"errores":[]},"Septiembre":{"ok":true,"errores":[]},"Octubre":{"ok":true,"errores":[]}}}},"salaries":{"Accounts Director":{"Diciembre":4887311.5,"Febrero":5278296.42,"Julio":5700560.1336,"Septiembre":6099599.342952001},"SR Branding Coordinator":{"Diciembre":4541491,"Febrero":4904810.28,"Julio":5297195.1024,"Septiembre":5667998.759568},"Branding Coordinator":{"Diciembre":4124491.8,"Febrero":4454451.144,"Julio":4810807.235520001,"Septiembre":5147563.742006401},"SR Media Planner":{"Diciembre":2587003.05,"Febrero":2793963.2939999998,"Julio":3017480.35752,"Septiembre":3228703.9825464003},"JR Media Planner":{"Diciembre":2134601.27,"Febrero":2305369.3716,"Julio":2489798.9213280003,"Septiembre":2664084.8458209606},"SR Branding Analyst":{"Diciembre":1698083.18,"Febrero":1833929.8344,"Julio":1980644.2211520001,"Septiembre":2119289.31663264},"JR Branding Analyst":{"Diciembre":1698083.18,"Febrero":1833929.8344,"Julio":1980644.2211520001,"Septiembre":2119289.31663264},"Branding Assistant":{"Diciembre":1534409.72,"Febrero":1657162.4976000001,"Julio":1789735.4974080003,"Septiembre":1915016.9822265604}}};
+deepFreeze(TIER_CORTE);
+const MESES_TIER = TIER_CORTE.meses;
+const CLIENTES_FTE = TIER_CORTE.fte;
+const DOTACION_BAGO_BRANDING = TIER_CORTE.headcount;
+const TABLA_COSTOS = TIER_CORTE.salaries;
+const COSTOS_BIG7_LEIDOS = true;
+const OH_EQUIPO = 1.23;
+let ohActivoEquipo = false;
+let ERRORES_COSTOS_BIG7 = new Set();
+let MESES_RENT_SELECCIONADOS = [...MESES_TIER];
+function indiceVigenciaCosto(columna) {
+  if (columna === 'Diciembre') return 0;
+  if (columna === 'Diciembre 2026') return 12;
+  const i = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre'].indexOf(columna);
+  return i < 0 ? -1 : i + 1;
+}
+function columnaCostoVigente(tabla, mes) {
+  const objetivo = mes === 'Total' ? 12 : ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'].indexOf(mes) + 1;
+  const columnas = [...new Set(Object.values(tabla).flatMap(c => Object.keys(c)))]
+    .filter(c => indiceVigenciaCosto(c) >= 0 && indiceVigenciaCosto(c) <= objetivo)
+    .sort((a,b) => indiceVigenciaCosto(a) - indiceVigenciaCosto(b));
+  if (!columnas.length) throw new Error('No hay salarios vigentes para ' + mes);
+  return columnas[columnas.length - 1];
+}
+function recursosCosteoBig7(cliente, mes) {
+  if (cliente !== 'Bagó') return (CLIENTES_FTE[cliente] && CLIENTES_FTE[cliente][mes]) || {};
+  const diag = DOTACION_BAGO_BRANDING && DOTACION_BAGO_BRANDING.diagnostico;
+  if (!diag || !diag.meses || !diag.meses[mes] || !diag.meses[mes].ok || !DOTACION_BAGO_BRANDING.meses[mes]) {
+    ERRORES_COSTOS_BIG7.add('Bagó: falta dotación aprobada de ' + mes + ' en Dotacion_Bago_Branding');
+    return null;
+  }
+  const recursos = DOTACION_BAGO_BRANDING.meses[mes];
+  const esperados = ['Accounts Director','SR Branding Coordinator','Branding Coordinator','SR Media Planner','JR Media Planner','SR Branding Analyst','JR Branding Analyst','Branding Assistant'];
+  if (esperados.some(p => !Number.isInteger(recursos[p]) || recursos[p] < 0)) {
+    ERRORES_COSTOS_BIG7.add('Bagó: dotación inválida de ' + mes); return null;
+  }
+  return recursos;
+}
+function getColCosto(mes) { return columnaCostoVigente(TABLA_COSTOS, mes); }
+function getCostoPuesto(puesto, mes) {
+  const col = getColCosto(mes), valor = TABLA_COSTOS[puesto] && TABLA_COSTOS[puesto][col];
+  if (!COSTOS_BIG7_LEIDOS || !Number.isFinite(valor) || valor <= 0) {
+    ERRORES_COSTOS_BIG7.add('Falta costo compañía vigente: ' + puesto + ' / ' + mes + ' (' + col + ')');
+    return NaN;
+  }
+  return valor;
+}
+function calcCostoEquipoCliente(cliente, mes) {
+  if (mes === 'Total') {
+    const meses = MESES_RENT_SELECCIONADOS.length ? MESES_RENT_SELECCIONADOS : _mesesPorDefecto();
+    return meses.reduce((a,m) => a + calcCostoEquipoCliente(cliente,m), 0);
+  }
+  if (!COSTOS_BIG7_LEIDOS) { ERRORES_COSTOS_BIG7.add('No se completó la lectura de salarios de Big 7'); return NaN; }
+  const puestos = recursosCosteoBig7(cliente, mes);
+  if (!puestos) return NaN;
+  let total = 0;
+  for (const [p, cantidad] of Object.entries(puestos)) {
+    if (!Number.isFinite(cantidad) || cantidad < 0) { ERRORES_COSTOS_BIG7.add(cliente + ': recurso inválido ' + p + ' / ' + mes); return NaN; }
+    if (cantidad > 0) total += getCostoPuesto(p, mes) * cantidad;
+  }
+  return total / 1000;
+}
+function _cmbInvSobreMeses(nombre, meses) {
+  const raw = CONTROL_RAW[nombre] || {};
+  let inv = 0, cmb = 0;
+  meses.forEach(m => {
+    const k = '2026-' + MES_NUM[m];
+    if (raw[k]) { inv += raw[k].inv || 0; cmb += raw[k].cmb || 0; }
+  });
+  return { inv: inv / 1000, cmb: cmb / 1000 };
+}
+function calcRentabilidad() {
+  const meses = MESES_RENT_SELECCIONADOS.length ? MESES_RENT_SELECCIONADOS : _mesesPorDefecto();
+  ERRORES_COSTOS_BIG7 = new Set();
+  const filas = CLIENTES_COMERCIAL.map(nombre => {
+    let totalCosto = 0, totalFte = 0;
+    meses.forEach(m => {
+      totalCosto += calcCostoEquipoCliente(nombre, m);
+      const puestos = recursosCosteoBig7(nombre, m) || {};
+      totalFte += Object.values(puestos).reduce((a,b) => a+b, 0);
+    });
+    const { inv, cmb } = (CONTROL_RAW && Object.keys(CONTROL_RAW).length)
+      ? _cmbInvSobreMeses(nombre, meses)
+      : { inv: getInvEquipoCliente(nombre), cmb: getCmbEquipoCliente(nombre) }; // fallback si todavía no llegó el Sheet nuevo
+    const cm    = cmb - totalCosto;
+    const cmPct = inv > 0 ? (cm / inv) * 100 : 0;
+    return { nombre, cmb, costoEq: totalCosto, cm, cmPct: Number.isFinite(totalCosto) ? cmPct : NaN, fte: totalFte, inv };
+  });
+  mostrarAvisoCostosBig7([...ERRORES_COSTOS_BIG7]);
+  return filas;
+}
+function mostrarAvisoCostosBig7(mensajes) {
+  const page = document.getElementById('page-rentabilidad');
+  if (!page) return;
+  let box = document.getElementById('avisoCostosBig7');
+  if (!mensajes.length) { if (box) box.remove(); return; }
+  if (!box) {
+    box = document.createElement('div'); box.id = 'avisoCostosBig7';
+    box.style.cssText = 'margin:0 0 12px;padding:12px;border:1px solid #ff4455;color:#ff8a95;background:rgba(255,68,85,.12);border-radius:6px;font-size:13px';
+    box.setAttribute('role','alert'); page.prepend(box);
+  }
+  box.textContent = 'Costo de equipo incompleto — ' + [...new Set(mensajes)].join(' · ') + '. Los costos y CMO afectados se muestran como — hasta completar los datos.';
+}
+function getCmbEquipoCliente(nombre) {
+  const cd = (DATA&&DATA.clientes||[]).find(c=>c.nombre===nombre);
+  return (cd&&cd.cmb)||0;
+}
+function getInvEquipoCliente(nombre) {
+  const cd = (DATA&&DATA.clientes||[]).find(c=>c.nombre===nombre);
+  return (cd&&cd.inv)||0;
+}
+function fmtM(v) {
+  // Para Clientes Big 7: valores en millones → formato $1.883,7 M
+  const n = parseFloat(v);
+  if (isNaN(n)) return '—';
+  if (n === 0) return '$0,0 M';
+  return '$' + n.toLocaleString('es-AR', {minimumFractionDigits:1, maximumFractionDigits:2}) + ' M';
+}
+function fmtPctBig7(v) { return Number.isFinite(v) ? v.toFixed(1) + '%' : '—'; }
+function renderKPIsRent(rows) {
+  const tCmb  = rows.reduce((a,r)=>a+r.cmb, 0);
+  const tInv  = rows.reduce((a,r)=>a+(r.inv||0), 0);
+  // Aplicar OH igual que la tabla
+  const tCosto = ohActivoEquipo
+    ? rows.reduce((a,r)=>a+r.costoEq*(1+OH_EQUIPO), 0)
+    : rows.reduce((a,r)=>a+r.costoEq, 0);
+  const tCM  = tCmb - tCosto;
+  const tPct = Number.isFinite(tCosto) ? (tInv>0 ? (tCM/tInv)*100 : 0) : NaN;
+  document.getElementById('kpisRent').innerHTML = `
+    <div class="kpi"><div class="kpi-label">CMB Total</div><div class="kpi-value" style="font-size:26px">${fmtM(tCmb/1000)}</div><div class="kpi-sub">CMB del período (desde Control Comercial)</div><div class="kpi-accent" style="background:#4488ff"></div></div>
+    <div class="kpi"><div class="kpi-label">Costo Equipo Total</div><div class="kpi-value" style="font-size:26px">${fmtM(tCosto/1000)}</div><div class="kpi-sub">Bagó: dotación al 100% · resto: FTE real${ohActivoEquipo?' (con OH)':''}</div><div class="kpi-accent" style="background:var(--yellow)"></div></div>
+    <div class="kpi"><div class="kpi-label">CMO Total</div><div class="kpi-value" style="font-size:26px;color:${tCM>=0?'#00c853':'#ff4455'}">${fmtM(tCM/1000)}</div><div class="kpi-sub">CMB − Costo Equipo</div><div class="kpi-accent" style="background:var(--green)"></div></div>
+    <div class="kpi"><div class="kpi-label">CMO % Promedio</div><div class="kpi-value" style="font-size:26px;color:${tPct>35?'#00c853':tPct>=30?'#f5c400':'#ff4455'}">${fmtPctBig7(tPct)}</div><div class="kpi-sub">CMO $ / Inv. Período</div><div class="kpi-accent" style="background:var(--purple)"></div></div>`;
+}
+function renderConsolidado(rows) {
+  const maxCM = Math.max(...rows.map(r=>r.cm));
+  let html = rows.map(r => {
+    const d=DIRECTORES[r.nombre]||{};
+    const costoDisplay = ohActivoEquipo ? r.costoEq*(1+OH_EQUIPO) : r.costoEq;
+    const cmoDisplay   = r.cmb - costoDisplay;
+    const inv          = r.inv || 0;
+    const cmoPctDisplay = Number.isFinite(costoDisplay) ? (inv>0 ? (cmoDisplay/inv)*100 : 0) : NaN;
+    const pct=maxCM>0?Math.max(0,Math.min(100,(cmoDisplay/maxCM)*100)):0;
+    const barColor=cmoPctDisplay>=25?'#00c853':cmoPctDisplay>0?'#f5c400':'#ff4455';
+    return `<tr>
+      <td><div class="client-name"><div class="client-dot" style="background:${d.color||'#606060'}"></div>${r.nombre}</div></td>
+      <td class="num" style="color:#aaa">${fmtM(r.cmb/1000)}</td>
+      <td class="num" style="color:var(--yellow)">${fmtM(costoDisplay/1000)}</td>
+      <td class="num"><div class="cm-bar-wrap"><div class="cm-bar-bg"><div class="cm-bar-fill" style="width:${pct.toFixed(0)}%;background:${barColor}"></div></div><span style="min-width:65px;text-align:right;color:${cmoDisplay>=0?'#f0f0f0':'#ff4455'}">${fmtM(cmoDisplay/1000)}</span></div></td>
+      <td class="num" style="color:${cmoPctDisplay>35?'#00c853':cmoPctDisplay>=30?'#f5c400':'#ff4455'};font-weight:600">${fmtPctBig7(cmoPctDisplay)}</td>
+      <td>${ohActivoEquipo ? getSemaforoOH(cmoPctDisplay) : ''}</td></tr>`;
+  }).join('');
+  const tCmb=rows.reduce((a,r)=>a+r.cmb,0);
+  const tC=ohActivoEquipo?rows.reduce((a,r)=>a+r.costoEq*(1+OH_EQUIPO),0):rows.reduce((a,r)=>a+r.costoEq,0);
+  const tM=tCmb-tC;
+  const tInv=rows.reduce((a,r)=>a+(r.inv||0),0);
+  const tP=Number.isFinite(tC)?(tInv>0?(tM/tInv)*100:0):NaN;
+  html+=`<tr class="total-row"><td>TOTAL</td><td class="num" style="color:#aaa">${fmtM(tCmb/1000)}</td><td class="num" style="color:var(--yellow)">${fmtM(tC/1000)}</td><td class="num" style="color:${tM>=0?'#f0f0f0':'#ff4455'}">${fmtM(tM/1000)}</td><td class="num" style="color:${tP>35?'#00c853':tP>=30?'#f5c400':'#ff4455'}">${fmtPctBig7(tP)}</td><td></td></tr>`;
+  document.getElementById('tbodyConsolidado').innerHTML = html;
+}
+function getSemaforoOH(pct, esPerf = false) {
+  if (!Number.isFinite(pct)) return '<span style="color:var(--text-muted)">—</span>';
+  // Barra siempre al 100% de ancho — el color indica el semáforo
+  const ancho = 100;
+  let color;
+  if (esPerf) {
+    // Performance: Verde ≥25%, Amarillo 0%–24.99%, Rojo ≤0%
+    color = pct >= 25 ? '#00c853' : pct > 0 ? '#f5c400' : '#ff4455';
+  } else {
+    // Equipo: Verde >35%, Amarillo 30%–35%, Rojo <30%
+    color = pct > 35 ? '#00c853' : pct >= 30 ? '#f5c400' : '#ff4455';
+  }
+  return `<div style="width:100%;height:10px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden"><div style="width:${ancho}%;height:100%;background:${color};border-radius:4px;transition:width .3s"></div></div>`;
+}
+function renderPillsMesesRent() {
+ const cont=document.getElementById('mesSelectorRent');cont.style.display='flex';cont.style.flexWrap='wrap';cont.style.gap='6px';
+ cont.innerHTML=MESES_TIER.map(m=>`<button class="rent-tab${MESES_RENT_SELECCIONADOS.includes(m)?' active':''}" onclick="toggleMesRent('${m}')">${m.slice(0,3)}</button>`).join('');
+}
+function renderTier() {
+ const rows=calcRentabilidad();renderKPIsRent(rows);renderConsolidado(rows);renderPillsMesesRent();
+ document.getElementById('periodoTier').textContent='Selección Tier 1-2-3: '+MESES_TIER.filter(m=>MESES_RENT_SELECCIONADOS.includes(m)).join(', ')+' 2026 · '+(ohActivoEquipo?'Con OH 123%':'Sin OH');
+}
+function toggleMesRent(mes) {
+ if(!MESES_TIER.includes(mes))return;const i=MESES_RENT_SELECCIONADOS.indexOf(mes);
+ if(i>=0){if(MESES_RENT_SELECCIONADOS.length>1)MESES_RENT_SELECCIONADOS.splice(i,1);}else MESES_RENT_SELECCIONADOS.push(mes);
+ renderTier();
+}
+function toggleTierOH() {
+ ohActivoEquipo=!ohActivoEquipo;const button=document.getElementById('btnOHEquipo');
+ button.style.background=ohActivoEquipo?'rgba(245,196,0,0.12)':'var(--surface2)';button.style.borderColor=ohActivoEquipo?'var(--yellow)':'var(--border)';button.style.color=ohActivoEquipo?'var(--yellow)':'var(--text-muted)';button.setAttribute('aria-pressed',String(ohActivoEquipo));renderTier();
+}
+renderTier();
 </script>
 <script id="ignis-dashboard-motion-script">/* Solo presentación: los handlers existentes siguen actualizando los datos. */
 (() => {
