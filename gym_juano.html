@@ -98,6 +98,21 @@
   .tip-red{background:rgba(255,68,68,.05);border-color:rgba(255,68,68,.2);}
   .tip-red strong{color:#ff4444;}
 
+  /* ETIQUETAS DE SERIES */
+  .sb-row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;}
+  .sb{display:inline-flex;align-items:center;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:700;line-height:1.3;border:1px solid transparent;}
+  .sb-const{background:rgba(255,255,255,.06);color:var(--text2);border-color:rgba(255,255,255,.1);}
+  .sb-top{background:rgba(68,136,255,.14);color:#6aa2ff;border-color:rgba(68,136,255,.4);}
+  .sb-warm{background:rgba(68,255,204,.09);color:#44ffcc;border-color:rgba(68,255,204,.3);}
+  .sb-rir{background:rgba(68,255,136,.09);color:#44ff88;border-color:rgba(68,255,136,.3);}
+  .sb-drop{background:rgba(255,136,68,.16);color:#ff8844;border-color:rgba(255,136,68,.5);}
+  .sb-fallo{background:rgba(255,68,68,.14);color:#ff5c5c;border-color:rgba(255,68,68,.5);}
+  .legend-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:12px;}
+  .legend-box summary{cursor:pointer;padding:10px 14px;font-size:13px;font-weight:600;color:var(--text2);list-style:none;}
+  .legend-box summary::-webkit-details-marker{display:none;}
+  .legend-body{padding:4px 14px 12px;display:flex;flex-direction:column;gap:9px;font-size:12px;color:var(--text2);line-height:1.5;}
+  .legend-body .sb{margin-right:6px;}
+
   /* SEMANA */
   .week-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
   .week-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center;}
@@ -234,26 +249,39 @@
 
 <!-- ==================== RUTINAS ==================== -->
 <div id="view-rutinas" class="view active">
-  <div class="tip"><strong>Plan MEV/MAV:</strong> Upper A · Lower · Upper B · L-M-V · 60 min máximo. Tocá ⏱ para el timer de descanso. Cargá kg y RM en cada ejercicio.</div>
+    <div class="tip"><strong>Plan Hipertrofia · Push / Pull / Piernas:</strong> L-M-V · 60 min máximo. Progresión doble: sumá reps hasta el techo del rango en TODAS las series y recién ahí subí 2-5% el peso. Tocá ⏱ para el timer. El gris "ult:" es el peso con el que cerraste la última vez: arrancá ahí.</div>
+
+  <details class="legend-box">
+    <summary>🏷 Cómo leer las etiquetas de cada ejercicio</summary>
+    <div class="legend-body">
+      <div><span class="sb sb-warm">↗ Aproximación</span> 2 series livianas antes de la primera serie de trabajo (ej. 50% x 8 y 75% x 4). No cuentan como series.</div>
+      <div><span class="sb sb-const">Peso constante</span> mismo peso en todas las series; las reps van cayendo. Cuando llegás al techo del rango en todas, subís 2-5%.</div>
+      <div><span class="sb sb-top">Top set + back-off</span> la serie 1 es la más pesada. En las siguientes bajás 5-10% el peso y subís 1-2 reps.</div>
+      <div><span class="sb sb-rir">1-2 en reserva</span> frená la serie cuando te queden esas reps en el tanque. No es fallo.</div>
+      <div><span class="sb sb-fallo">🔥 Al fallo</span> hasta que no puedas hacer otra rep con buena técnica. Solo en la serie indicada.</div>
+      <div><span class="sb sb-drop">🔻 Drop set</span> llegás al fallo, bajás ~25% el peso SIN descansar y seguís otra vez hasta el fallo (5-8 reps). Anotá en la app el peso de la serie principal, no el del drop.</div>
+    </div>
+  </details>
 
   <div class="rutinas-nav">
-    <button class="rut-btn fb active" onclick="showRutina('ua',this)">Upper A</button>
-    <button class="rut-btn pi" onclick="showRutina('lower',this)">Lower</button>
-    <button class="rut-btn ts" onclick="showRutina('ub',this)">Upper B</button>
+    <button class="rut-btn fb active" onclick="showRutina('push',this)">Push</button>
+    <button class="rut-btn ts" onclick="showRutina('pull',this)">Pull</button>
+    <button class="rut-btn pi" onclick="showRutina('legs',this)">Piernas</button>
   </div>
 
-  <!-- ===== UPPER A — LUNES ===== -->
-  <div id="rut-ua" class="rutina-view">
-    <div class="tip tip-blue"><strong>Lunes · Pecho + Espalda + Bíceps + Core</strong> · ~55 min · Dejá 1-2 reps en el tanque en las primeras series. Fallo solo en la última.</div>
+  <!-- ===== PUSH — LUNES ===== -->
+  <div id="rut-push" class="rutina-view">
+    <div class="tip"><strong>Lunes · Push — Pecho + Hombros + Tríceps</strong> · ~60 min · 21 series. Compuestos con 1-2 reps en reserva; el fallo solo donde dice 🔥 o 🔻.</div>
 
     <p class="section-title">Pecho</p>
     <div class="card">
-      <div class="card-header"><div class="card-icon yellow">💪</div><div><div class="card-title">Pecho</div><div class="card-sub">7 series · empuje inclinado y plano</div></div></div>
+      <div class="card-header"><div class="card-icon yellow">💪</div><div><div class="card-title">Pecho</div><div class="card-sub">9 series · inclinado, plano y apertura</div></div></div>
       <div class="ex-row">
         <div class="ex-num">1</div>
         <div class="ex-info">
           <div class="ex-name">Press Inclinado con Mancuernas</div>
-          <div class="ex-meta"><span>4×8-10 · <span class="timer-time" data-secs="90">90" desc</span></span></div>
+          <div class="ex-meta"><span>4×8-10 · <span class="timer-time" data-secs="120">120" desc</span> · banco a 30° · bajá controlado</span></div>
+          <div class="sb-row"><span class="sb sb-warm">↗ 2 series de aproximación (subida)</span><span class="sb sb-const">Peso constante</span><span class="sb sb-rir">1-2 en reserva</span></div>
           <div class="ex-peso-row">
             <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="press-inclinado-mancuernas" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label">kg c/mano</span>
@@ -269,7 +297,8 @@
         <div class="ex-num">2</div>
         <div class="ex-info">
           <div class="ex-name">Press Plano en Máquina</div>
-          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="90">90" desc</span></span></div>
+          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · serie 1 pesada · luego bajá el kg</span></div>
+          <div class="sb-row"><span class="sb sb-top">Top set + back-off (−5-10% kg)</span><span class="sb sb-rir">serie 1: 1 en reserva</span></div>
           <div class="ex-peso-row">
             <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="press-plano-maquina" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label">kg máquina</span>
@@ -281,74 +310,90 @@
         </div>
         <div class="ex-right" onclick="openHist('press-plano-maquina','Press Plano Máquina')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
       </div>
-    </div>
-
-    <p class="section-title">Espalda</p>
-    <div class="card">
-      <div class="card-header"><div class="card-icon green">🏋️</div><div><div class="card-title">Espalda</div><div class="card-sub">7 series · tracción vertical y horizontal</div></div></div>
       <div class="ex-row">
-        <div class="ex-num">1</div>
+        <div class="ex-num">3</div>
         <div class="ex-info">
-          <div class="ex-name">Dorsalera agarre triángulo</div>
-          <div class="ex-meta"><span>4×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · codos abajo y atrás</span></div>
+          <div class="ex-name">Aperturas en Polea</div>
+          <div class="ex-meta"><span>2×12-15 · <span class="timer-time" data-secs="60">60" desc</span> · estirá bien el pecho abajo</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-drop">🔻 Última serie: DROP SET (−25% kg y seguí al fallo)</span></div>
           <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="dorsalera" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg polea</span>
-            <span class="ex-peso-prev" id="prev-dorsalera"></span>
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="aperturas-polea" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg c/lado</span>
+            <span class="ex-peso-prev" id="prev-aperturas-polea"></span>
             <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="dorsalera" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="aperturas-polea" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label" style="color:#44bbff">RM</span>
           </div>
         </div>
-        <div class="ex-right" onclick="openHist('dorsalera','Dorsalera')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+        <div class="ex-right" onclick="openHist('aperturas-polea','Aperturas en Polea')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+    </div>
+
+    <p class="section-title">Hombros</p>
+    <div class="card">
+      <div class="card-header"><div class="card-icon blue">💪</div><div><div class="card-title">Hombros</div><div class="card-sub">7 series · press + vuelos laterales</div></div></div>
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-info">
+          <div class="ex-name">Press de Hombro con Mancuernas</div>
+          <div class="ex-meta"><span>3×8-10 · <span class="timer-time" data-secs="90">90" desc</span> · sentado · neutro o pronado</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-rir">1-2 en reserva</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="press-hombro-mancuernas" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg c/mano</span>
+            <span class="ex-peso-prev" id="prev-press-hombro-mancuernas"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="press-hombro-mancuernas" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('press-hombro-mancuernas','Press Hombro Mancuernas')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
       </div>
       <div class="ex-row">
         <div class="ex-num">2</div>
         <div class="ex-info">
-          <div class="ex-name">Remo Gironda</div>
-          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · pecho en banco inclinado</span></div>
+          <div class="ex-name">Vuelos Laterales con Mancuernas</div>
+          <div class="ex-meta"><span>4×12-15 · <span class="timer-time" data-secs="60">60" desc</span> · sin impulso · codos semiflexionados</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-drop">🔻 Última serie: DROP SET (−25% kg y seguí al fallo)</span></div>
           <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="remo-gironda" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg</span>
-            <span class="ex-peso-prev" id="prev-remo-gironda"></span>
-            <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="remo-gironda" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label" style="color:#44bbff">RM</span>
-          </div>
-        </div>
-        <div class="ex-right" onclick="openHist('remo-gironda','Remo Gironda')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
-      </div>
-    </div>
-
-    <p class="section-title">Bíceps</p>
-    <div class="card">
-      <div class="card-header"><div class="card-icon blue">💪</div><div><div class="card-title">Bíceps</div><div class="card-sub">3 series · estiramiento máximo</div></div></div>
-      <div class="ex-row">
-        <div class="ex-num">1</div>
-        <div class="ex-info">
-          <div class="ex-name">Bícep Banco 45° con Mancuernas</div>
-          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · estiramiento máximo en bajada</span></div>
-          <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="bicep-banco-45" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="vuelos-laterales" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label">kg c/mano</span>
-            <span class="ex-peso-prev" id="prev-bicep-banco-45"></span>
+            <span class="ex-peso-prev" id="prev-vuelos-laterales"></span>
             <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="bicep-banco-45" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="vuelos-laterales" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label" style="color:#44bbff">RM</span>
           </div>
         </div>
-        <div class="ex-right" onclick="openHist('bicep-banco-45','Bícep Banco 45°')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+        <div class="ex-right" onclick="openHist('vuelos-laterales','Vuelos Laterales')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
       </div>
     </div>
 
     <p class="section-title">Tríceps</p>
     <div class="card">
-      <div class="card-header"><div class="card-icon orange">⚡</div><div><div class="card-title">Tríceps</div><div class="card-sub">3 series · polea · codos fijos</div></div></div>
+      <div class="card-header"><div class="card-icon orange">⚡</div><div><div class="card-title">Tríceps</div><div class="card-sub">5 series · cabeza larga + lateral</div></div></div>
       <div class="ex-row">
         <div class="ex-num">1</div>
         <div class="ex-info">
-          <div class="ex-name">Trícep Pushdown Polea</div>
-          <div class="ex-meta"><span>3×12-15 · <span class="timer-time" data-secs="90">90" desc</span> · codos pegados al cuerpo</span></div>
+          <div class="ex-name">Trícep Sobre la Cabeza en Polea</div>
+          <div class="ex-meta"><span>3×12-15 · <span class="timer-time" data-secs="60">60" desc</span> · codos junto a la cabeza · estirá bien</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-drop">🔻 Última serie: DROP SET (−25% kg y seguí al fallo)</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="tricep-sobre-cabeza" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg polea</span>
+            <span class="ex-peso-prev" id="prev-tricep-sobre-cabeza"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="tricep-sobre-cabeza" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('tricep-sobre-cabeza','Trícep Sobre la Cabeza')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-info">
+          <div class="ex-name">Trícep Pushdown en Polea</div>
+          <div class="ex-meta"><span>2×12-15 · <span class="timer-time" data-secs="60">60" desc</span> · codos pegados al cuerpo</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-fallo">🔥 2ª serie: AL FALLO</span></div>
           <div class="ex-peso-row">
             <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="tricep-polea" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label">kg polea</span>
@@ -361,85 +406,177 @@
         <div class="ex-right" onclick="openHist('tricep-polea','Trícep Pushdown Polea')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
       </div>
     </div>
-
-    <p class="section-title">Core</p>
-    <div class="card">
-      <div class="card-header"><div class="card-icon blue">⚡</div><div><div class="card-title">Core</div><div class="card-sub">3 series · cierre de sesión</div></div></div>
-      <div class="ex-row">
-        <div class="ex-num">1</div>
-        <div class="ex-info">
-          <div class="ex-name">Plancha Corporal</div>
-          <div class="ex-meta"><span>3×40-50" · <span class="timer-time" data-secs="60">60" desc</span> · ombligo adentro · glúteos activos</span></div>
-        </div>
-      </div>
-    </div>
   </div>
 
-  <!-- ===== LOWER — MIÉRCOLES ===== -->
-  <div id="rut-lower" class="rutina-view" style="display:none">
-    <div class="tip tip-red"><strong>Miércoles · Cuádriceps + Isquios + Glúteos + Gemelos + Core</strong> · ~58 min · El día más exigente. Hidratate antes.</div>
+  <!-- ===== PULL — MIÉRCOLES ===== -->
+  <div id="rut-pull" class="rutina-view" style="display:none">
+    <div class="tip tip-blue"><strong>Miércoles · Pull — Espalda + Hombro posterior + Bíceps</strong> · ~60 min · 21 series. Jalón y remos con top set + back-off.</div>
 
-    <p class="section-title">Cuádriceps + Isquios</p>
+    <p class="section-title">Espalda</p>
     <div class="card">
-      <div class="card-header"><div class="card-icon red">🦵</div><div><div class="card-title">Piernas — Trabajo Principal</div><div class="card-sub">10 series · bilateral y unilateral</div></div></div>
+      <div class="card-header"><div class="card-icon green">🏋️</div><div><div class="card-title">Espalda</div><div class="card-sub">10 series · vertical + horizontal</div></div></div>
       <div class="ex-row">
         <div class="ex-num">1</div>
         <div class="ex-info">
-          <div class="ex-name">Sentadilla con Barra Smith</div>
-          <div class="ex-meta"><span>4×8-10 · <span class="timer-time" data-secs="120">120" desc</span> · profundidad completa · rodillas afuera</span></div>
+          <div class="ex-name">Jalón con Barra Ancha</div>
+          <div class="ex-meta"><span>4×10-12 · <span class="timer-time" data-secs="120">120" desc</span> · pecho arriba · codos abajo y afuera</span></div>
+          <div class="sb-row"><span class="sb sb-warm">↗ 2 series de aproximación (subida)</span><span class="sb sb-top">Top set + back-off (−5-10% kg)</span><span class="sb sb-rir">serie 1: 1-2 en reserva</span></div>
           <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="sentadilla-barra-smith" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg barra</span>
-            <span class="ex-peso-prev" id="prev-sentadilla-barra-smith"></span>
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="jalon-barra-ancha" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg polea</span>
+            <span class="ex-peso-prev" id="prev-jalon-barra-ancha"></span>
             <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="sentadilla-barra-smith" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="jalon-barra-ancha" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label" style="color:#44bbff">RM</span>
           </div>
         </div>
-        <div class="ex-right" onclick="openHist('sentadilla-barra-smith','Sentadilla Barra Smith')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+        <div class="ex-right" onclick="openHist('jalon-barra-ancha','Jalón con Barra Ancha')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
       </div>
       <div class="ex-row">
         <div class="ex-num">2</div>
         <div class="ex-info">
-          <div class="ex-name">Camilla de Isquiotibiales</div>
-          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · bajada lenta 3 segundos</span></div>
+          <div class="ex-name">Remo en T</div>
+          <div class="ex-meta"><span>3×8-10 · <span class="timer-time" data-secs="120">120" desc</span> · espalda plana · codos atrás</span></div>
+          <div class="sb-row"><span class="sb sb-top">Top set + back-off (−5-10% kg)</span><span class="sb sb-rir">serie 1: 1-2 en reserva</span></div>
           <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="camilla-isquio" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg máquina</span>
-            <span class="ex-peso-prev" id="prev-camilla-isquio"></span>
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="remo-en-t" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg</span>
+            <span class="ex-peso-prev" id="prev-remo-en-t"></span>
             <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="camilla-isquio" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="remo-en-t" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label" style="color:#44bbff">RM</span>
           </div>
         </div>
-        <div class="ex-right" onclick="openHist('camilla-isquio','Camilla Isquiotibiales')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+        <div class="ex-right" onclick="openHist('remo-en-t','Remo en T')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
       </div>
       <div class="ex-row">
         <div class="ex-num">3</div>
         <div class="ex-info">
-          <div class="ex-name">Prensa Unilateral</div>
-          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · pie al centro de la plataforma</span></div>
+          <div class="ex-name">Remo Unilateral con Mancuerna</div>
+          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · apoyo en banco · codo bien atrás</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-rir">1 en reserva</span></div>
           <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="5" placeholder="kg" data-ex="prensa-unilateral" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg prensa</span>
-            <span class="ex-peso-prev" id="prev-prensa-unilateral"></span>
+            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="remo-unilateral" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg mancuerna</span>
+            <span class="ex-peso-prev" id="prev-remo-unilateral"></span>
             <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="prensa-unilateral" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="remo-unilateral" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label" style="color:#44bbff">RM</span>
           </div>
         </div>
-        <div class="ex-right" onclick="openHist('prensa-unilateral','Prensa Unilateral')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+        <div class="ex-right" onclick="openHist('remo-unilateral','Remo Unilateral')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
       </div>
     </div>
 
-    <p class="section-title">Cuádriceps aislado</p>
+    <p class="section-title">Hombro posterior</p>
     <div class="card">
-      <div class="card-header"><div class="card-icon red">🦵</div><div><div class="card-title">Cuádriceps</div><div class="card-sub">3 series · pausa arriba</div></div></div>
+      <div class="card-header"><div class="card-icon yellow">💪</div><div><div class="card-title">Hombro posterior</div><div class="card-sub">2 series · postura y estética</div></div></div>
       <div class="ex-row">
         <div class="ex-num">1</div>
         <div class="ex-info">
+          <div class="ex-name">Face Pull o Vuelos Posteriores</div>
+          <div class="ex-meta"><span>2×12-15 · <span class="timer-time" data-secs="60">60" desc</span> · codos altos · apretá atrás</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-drop">🔻 Última serie: DROP SET (−25% kg y seguí al fallo)</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="vuelos-posteriores" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg</span>
+            <span class="ex-peso-prev" id="prev-vuelos-posteriores"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="vuelos-posteriores" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('vuelos-posteriores','Vuelos Posteriores / Face Pull')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+    </div>
+
+    <p class="section-title">Bíceps</p>
+    <div class="card">
+      <div class="card-header"><div class="card-icon blue">💪</div><div><div class="card-title">Bíceps</div><div class="card-sub">9 series · estirado + acortado + braquial</div></div></div>
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-info">
+          <div class="ex-name">Bícep Banco 45° con Mancuernas</div>
+          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="75">75" desc</span> · estiramiento máximo en bajada</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-rir">0-1 en reserva</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="bicep-banco-45" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg c/mano</span>
+            <span class="ex-peso-prev" id="prev-bicep-banco-45"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="bicep-banco-45" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('bicep-banco-45','Bícep Banco 45°')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-info">
+          <div class="ex-name">Curl en Banco Predicador</div>
+          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="60">60" desc</span> · brazos apoyados · estirá completo abajo</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-drop">🔻 Última serie: DROP SET (−25% kg y seguí al fallo)</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="bicep-predicador" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg</span>
+            <span class="ex-peso-prev" id="prev-bicep-predicador"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="bicep-predicador" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('bicep-predicador','Curl Predicador')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">3</div>
+        <div class="ex-info">
+          <div class="ex-name">Bícep Martillo con Mancuernas</div>
+          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="60">60" desc</span> · agarre neutro · codo fijo</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-fallo">🔥 Última serie: AL FALLO</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="bicep-martillo" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg c/mano</span>
+            <span class="ex-peso-prev" id="prev-bicep-martillo"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="bicep-martillo" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('bicep-martillo','Bícep Martillo')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PIERNAS — VIERNES ===== -->
+  <div id="rut-legs" class="rutina-view" style="display:none">
+    <div class="tip tip-red"><strong>Viernes · Piernas + Core</strong> · ~60 min · 20 series. Sin sentadilla para cuidar tu energía. Comé algo liviano 45-60 min antes (banana o 1 scoop). El rumano va SIN fallo.</div>
+
+    <p class="section-title">Cuádriceps</p>
+    <div class="card">
+      <div class="card-header"><div class="card-icon red">🦵</div><div><div class="card-title">Cuádriceps</div><div class="card-sub">7 series · prensa + camilla</div></div></div>
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-info">
+          <div class="ex-name">Prensa 45° Bilateral</div>
+          <div class="ex-meta"><span>4×10-12 · <span class="timer-time" data-secs="120">120" desc</span> · pies al ancho de hombros · bajá hasta 90°</span></div>
+          <div class="sb-row"><span class="sb sb-warm">↗ 2 series de aproximación (subida)</span><span class="sb sb-top">Top set + back-off (−5-10% kg)</span><span class="sb sb-rir">serie 1: 1-2 en reserva</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="5" placeholder="kg" data-ex="prensa-bilateral" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg prensa</span>
+            <span class="ex-peso-prev" id="prev-prensa-bilateral"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="prensa-bilateral" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('prensa-bilateral','Prensa 45° Bilateral')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-info">
           <div class="ex-name">Camilla de Cuádriceps</div>
-          <div class="ex-meta"><span>3×12-15 · <span class="timer-time" data-secs="90">90" desc</span> · pausa 1" arriba · bajada lenta</span></div>
+          <div class="ex-meta"><span>3×12-15 · <span class="timer-time" data-secs="75">75" desc</span> · pausa 1" arriba · bajada lenta</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-drop">🔻 Última serie: DROP SET (−25% kg y seguí al fallo)</span></div>
           <div class="ex-peso-row">
             <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="camilla-cuadriceps" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label">kg máquina</span>
@@ -453,14 +590,93 @@
       </div>
     </div>
 
-    <p class="section-title">Gemelos</p>
+    <p class="section-title">Isquios</p>
     <div class="card">
-      <div class="card-header"><div class="card-icon orange">🦵</div><div><div class="card-title">Gemelos</div><div class="card-sub">3 series · rango completo</div></div></div>
+      <div class="card-header"><div class="card-icon red">🦵</div><div><div class="card-title">Isquios y cadena posterior</div><div class="card-sub">6 series · camilla + rumano</div></div></div>
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-info">
+          <div class="ex-name">Camilla de Isquiotibiales</div>
+          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · bajada lenta 3 segundos</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-rir">1 en reserva</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="camilla-isquio" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg máquina</span>
+            <span class="ex-peso-prev" id="prev-camilla-isquio"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="camilla-isquio" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('camilla-isquio','Camilla Isquiotibiales')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-info">
+          <div class="ex-name">Peso Muerto Rumano con Mancuernas</div>
+          <div class="ex-meta"><span>3×8-10 · <span class="timer-time" data-secs="120">120" desc</span> · espalda neutra · bajá hasta sentir el estiramiento</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-rir">2 en reserva · SIN fallo</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="peso-muerto-rumano" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg total</span>
+            <span class="ex-peso-prev" id="prev-peso-muerto-rumano"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="peso-muerto-rumano" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('peso-muerto-rumano','Peso Muerto Rumano')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+    </div>
+
+    <p class="section-title">Cadera</p>
+    <div class="card">
+      <div class="card-header"><div class="card-icon orange">🦵</div><div><div class="card-title">Aductores + Abductores</div><div class="card-sub">4 series · máquina · control en cada rep</div></div></div>
+      <div class="ex-row">
+        <div class="ex-num">1</div>
+        <div class="ex-info">
+          <div class="ex-name">Aductores en Máquina</div>
+          <div class="ex-meta"><span>2×12-15 · <span class="timer-time" data-secs="60">60" desc</span> · sin rebotar · pausa 1" al cerrar</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-rir">1 en reserva</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="aductores-maquina" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg máquina</span>
+            <span class="ex-peso-prev" id="prev-aductores-maquina"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="aductores-maquina" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('aductores-maquina','Aductores en Máquina')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-num">2</div>
+        <div class="ex-info">
+          <div class="ex-name">Abductores en Máquina</div>
+          <div class="ex-meta"><span>2×15 · <span class="timer-time" data-secs="60">60" desc</span> · espalda apoyada · abrí lento</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-drop">🔻 Última serie: DROP SET (−25% kg y seguí al fallo)</span></div>
+          <div class="ex-peso-row">
+            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="abductores-maquina" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label">kg máquina</span>
+            <span class="ex-peso-prev" id="prev-abductores-maquina"></span>
+            <span class="ex-peso-sep">·</span>
+            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="abductores-maquina" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
+            <span class="ex-peso-label" style="color:#44bbff">RM</span>
+          </div>
+        </div>
+        <div class="ex-right" onclick="openHist('abductores-maquina','Abductores en Máquina')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
+      </div>
+    </div>
+
+    <p class="section-title">Gemelos (opcional)</p>
+    <div class="card">
+      <div class="card-header"><div class="card-icon orange">🦵</div><div><div class="card-title">Gemelos</div><div class="card-sub">2 series · solo si te sobra tiempo</div></div></div>
       <div class="ex-row">
         <div class="ex-num">1</div>
         <div class="ex-info">
           <div class="ex-name">Gemelos en Prensa</div>
-          <div class="ex-meta"><span>3×15 · <span class="timer-time" data-secs="60">60" desc</span> · talón abajo completo · punta arriba completo</span></div>
+          <div class="ex-meta"><span>2×15 · <span class="timer-time" data-secs="45">45" desc</span> · talón abajo completo · punta arriba completo</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-fallo">🔥 Última serie: AL FALLO</span></div>
           <div class="ex-peso-row">
             <input class="ex-peso-input" type="number" step="5" placeholder="kg" data-ex="gemelos-prensa" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
             <span class="ex-peso-label">kg prensa</span>
@@ -482,171 +698,7 @@
         <div class="ex-info">
           <div class="ex-name">Ruedita Abdominal</div>
           <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="60">60" desc</span> · extendé hasta donde llegues · sin hundir la lumbar</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== UPPER B — VIERNES ===== -->
-  <div id="rut-ub" class="rutina-view" style="display:none">
-    <div class="tip tip-blue"><strong>Viernes · Hombros + Espalda + Tríceps + Bíceps + Core</strong> · ~60 min · Foco en la conexión mente-músculo en cada rep.</div>
-
-    <p class="section-title">Hombros</p>
-    <div class="card">
-      <div class="card-header"><div class="card-icon yellow">💪</div><div><div class="card-title">Hombros</div><div class="card-sub">7 series · press + vuelos laterales</div></div></div>
-      <div class="ex-row">
-        <div class="ex-num">1</div>
-        <div class="ex-info">
-          <div class="ex-name">Press de Hombro con Mancuernas</div>
-          <div class="ex-meta"><span>4×8-10 · <span class="timer-time" data-secs="90">90" desc</span> · sentado · neutro o pronado</span></div>
-          <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="press-hombro-mancuernas" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg c/mano</span>
-            <span class="ex-peso-prev" id="prev-press-hombro-mancuernas"></span>
-            <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="press-hombro-mancuernas" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label" style="color:#44bbff">RM</span>
-          </div>
-        </div>
-        <div class="ex-right" onclick="openHist('press-hombro-mancuernas','Press Hombro Mancuernas')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
-      </div>
-      <div class="ex-row">
-        <div class="ex-num">2</div>
-        <div class="ex-info">
-          <div class="ex-name">Vuelos Laterales con Mancuernas</div>
-          <div class="ex-meta"><span>3×12-15 · <span class="timer-time" data-secs="90">90" desc</span> · sin impulso · codos semiflexionados</span></div>
-          <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="vuelos-laterales" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg c/mano</span>
-            <span class="ex-peso-prev" id="prev-vuelos-laterales"></span>
-            <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="vuelos-laterales" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label" style="color:#44bbff">RM</span>
-          </div>
-        </div>
-        <div class="ex-right" onclick="openHist('vuelos-laterales','Vuelos Laterales')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
-      </div>
-    </div>
-
-    <p class="section-title">Espalda</p>
-    <div class="card">
-      <div class="card-header"><div class="card-icon green">🏋️</div><div><div class="card-title">Espalda</div><div class="card-sub">7 series · tracción horizontal</div></div></div>
-      <div class="ex-row">
-        <div class="ex-num">1</div>
-        <div class="ex-info">
-          <div class="ex-name">Remo en T</div>
-          <div class="ex-meta"><span>4×8-10 · <span class="timer-time" data-secs="90">90" desc</span> · espalda plana · codos atrás</span></div>
-          <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="remo-en-t" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg</span>
-            <span class="ex-peso-prev" id="prev-remo-en-t"></span>
-            <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="remo-en-t" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label" style="color:#44bbff">RM</span>
-          </div>
-        </div>
-        <div class="ex-right" onclick="openHist('remo-en-t','Remo en T')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
-      </div>
-      <div class="ex-row">
-        <div class="ex-num">2</div>
-        <div class="ex-info">
-          <div class="ex-name">Remo Unilateral con Mancuerna</div>
-          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · apoyo en banco · codo bien atrás</span></div>
-          <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="remo-unilateral" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg mancuerna</span>
-            <span class="ex-peso-prev" id="prev-remo-unilateral"></span>
-            <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="remo-unilateral" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label" style="color:#44bbff">RM</span>
-          </div>
-        </div>
-        <div class="ex-right" onclick="openHist('remo-unilateral','Remo Unilateral')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
-      </div>
-    </div>
-
-    <p class="section-title">Tríceps</p>
-    <div class="card">
-      <div class="card-header"><div class="card-icon orange">⚡</div><div><div class="card-title">Tríceps</div><div class="card-sub">5 series · polea + mancuernas</div></div></div>
-      <div class="ex-row">
-        <div class="ex-num">1</div>
-        <div class="ex-info">
-          <div class="ex-name">Trícep Pushdown Polea</div>
-          <div class="ex-meta"><span>3×12-15 · <span class="timer-time" data-secs="60">60" desc</span> · codos fijos al cuerpo</span></div>
-          <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="tricep-polea" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg polea</span>
-            <span class="ex-peso-prev" id="prev-tricep-polea-ub"></span>
-            <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="tricep-polea" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label" style="color:#44bbff">RM</span>
-          </div>
-        </div>
-        <div class="ex-right" onclick="openHist('tricep-polea','Trícep Pushdown Polea')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
-      </div>
-      <div class="ex-row">
-        <div class="ex-num">2</div>
-        <div class="ex-info">
-          <div class="ex-name">Press Francés con Mancuernas</div>
-          <div class="ex-meta"><span>2×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · codos fijos · bajá detrás de la cabeza</span></div>
-          <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="press-frances" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg c/mano</span>
-            <span class="ex-peso-prev" id="prev-press-frances"></span>
-            <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="press-frances" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label" style="color:#44bbff">RM</span>
-          </div>
-        </div>
-        <div class="ex-right" onclick="openHist('press-frances','Press Francés')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
-      </div>
-    </div>
-
-    <p class="section-title">Bíceps</p>
-    <div class="card">
-      <div class="card-header"><div class="card-icon blue">💪</div><div><div class="card-title">Bíceps</div><div class="card-sub">5 series · cable + martillo</div></div></div>
-      <div class="ex-row">
-        <div class="ex-num">1</div>
-        <div class="ex-info">
-          <div class="ex-name">Bícep en Cable</div>
-          <div class="ex-meta"><span>3×10-12 · <span class="timer-time" data-secs="60">60" desc</span> · codo fijo</span></div>
-          <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="2.5" placeholder="kg" data-ex="bicep-cable" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg polea</span>
-            <span class="ex-peso-prev" id="prev-bicep-cable"></span>
-            <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="bicep-cable" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label" style="color:#44bbff">RM</span>
-          </div>
-        </div>
-        <div class="ex-right" onclick="openHist('bicep-cable','Bícep en Cable')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
-      </div>
-      <div class="ex-row">
-        <div class="ex-num">2</div>
-        <div class="ex-info">
-          <div class="ex-name">Bícep Martillo con Mancuernas</div>
-          <div class="ex-meta"><span>2×10-12 · <span class="timer-time" data-secs="90">90" desc</span> · agarre neutro · codo fijo</span></div>
-          <div class="ex-peso-row">
-            <input class="ex-peso-input" type="number" step="1" placeholder="kg" data-ex="bicep-martillo" data-field="peso" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label">kg c/mano</span>
-            <span class="ex-peso-prev" id="prev-bicep-martillo"></span>
-            <span class="ex-peso-sep">·</span>
-            <input class="ex-peso-input rm" type="number" step="1" placeholder="reps" data-ex="bicep-martillo" data-field="rm" oninput="savePesoEx(this)" onclick="stopProp(event)">
-            <span class="ex-peso-label" style="color:#44bbff">RM</span>
-          </div>
-        </div>
-        <div class="ex-right" onclick="openHist('bicep-martillo','Bícep Martillo')" style="cursor:pointer"><strong>📊</strong><span>historial</span></div>
-      </div>
-    </div>
-
-    <p class="section-title">Core</p>
-    <div class="card">
-      <div class="card-header"><div class="card-icon blue">⚡</div><div><div class="card-title">Core</div><div class="card-sub">3 series · cierre de sesión</div></div></div>
-      <div class="ex-row">
-        <div class="ex-num">1</div>
-        <div class="ex-info">
-          <div class="ex-name">Twist en Banco Declinado</div>
-          <div class="ex-meta"><span>3×15-20 · <span class="timer-time" data-secs="60">60" desc</span> · rotación completa · pies fijos</span></div>
+          <div class="sb-row"><span class="sb sb-const">Peso constante</span><span class="sb sb-rir">1 en reserva</span></div>
         </div>
       </div>
     </div>
@@ -658,7 +710,7 @@
 
 <!-- ==================== SEMANA ==================== -->
 <div id="view-semana" class="view">
-  <div class="tip"><strong>Rotación:</strong> Lunes Upper A → Miércoles Lower → Viernes Upper B. Semanas 1-3 igual, semana 4 sumás 1 serie por ejercicio, semana 7 descarga.</div>
+  <div class="tip"><strong>Rotación:</strong> Lunes Push → Miércoles Pull → Viernes Piernas. Semanas 1-6 progresión doble (primero reps, después kg); si estás fresco, desde la semana 4 sumá 1 serie en el músculo que quieras empujar. Semana 7 descarga con la mitad de las series.</div>
 
   <p class="section-title">Racha de las últimas 8 semanas</p>
   <div class="card" style="padding:14px">
@@ -672,11 +724,11 @@
 
   <p class="section-title">Esta semana</p>
   <div class="week-grid">
-    <div class="week-card" style="border-color:rgba(232,255,71,.3)"><div class="dot" style="background:#e8ff47;margin:0 auto 8px"></div><h3>Lunes</h3><p>Upper A</p></div>
+    <div class="week-card" style="border-color:rgba(232,255,71,.3)"><div class="dot" style="background:#e8ff47;margin:0 auto 8px"></div><h3>Lunes</h3><p>Push</p></div>
     <div class="week-card"><div class="dot" style="background:#333;margin:0 auto 8px"></div><h3>Martes</h3><p>10.000 pasos</p></div>
-    <div class="week-card" style="border-color:rgba(255,68,68,.3)"><div class="dot" style="background:#ff4444;margin:0 auto 8px"></div><h3>Miércoles</h3><p>Lower</p></div>
+    <div class="week-card" style="border-color:rgba(68,136,255,.3)"><div class="dot" style="background:#4488ff;margin:0 auto 8px"></div><h3>Miércoles</h3><p>Pull</p></div>
     <div class="week-card"><div class="dot" style="background:#333;margin:0 auto 8px"></div><h3>Jueves</h3><p>10.000 pasos</p></div>
-    <div class="week-card" style="border-color:rgba(68,136,255,.3)"><div class="dot" style="background:#4488ff;margin:0 auto 8px"></div><h3>Viernes</h3><p>Upper B</p></div>
+    <div class="week-card" style="border-color:rgba(255,68,68,.3)"><div class="dot" style="background:#ff4444;margin:0 auto 8px"></div><h3>Viernes</h3><p>Piernas</p></div>
     <div class="week-card" style="border-color:rgba(68,136,255,.2)"><div class="dot" style="background:#4488ff;opacity:.5;margin:0 auto 8px"></div><h3>Finde</h3><p>Caminata + descanso</p></div>
   </div>
 
@@ -698,9 +750,9 @@
         <label>Rutina</label>
         <select id="log-rutina">
           <option value="">Seleccioná</option>
-          <option value="Upper A — Lunes">Upper A — Lunes</option>
-          <option value="Lower — Miércoles">Lower — Miércoles</option>
-          <option value="Upper B — Viernes">Upper B — Viernes</option>
+          <option value="Push — Lunes">Push — Lunes</option>
+          <option value="Pull — Miércoles">Pull — Miércoles</option>
+          <option value="Piernas — Viernes">Piernas — Viernes</option>
         </select>
       </div>
       <div class="log-field">
@@ -2021,6 +2073,15 @@ const EX_NAMES={
   'press-frances':'Press Francés',
   'bicep-cable':'Bícep en Cable',
   'bicep-martillo':'Bícep Martillo',
+  'jalon-barra-ancha':'Jalón con Barra Ancha',
+  'tricep-sobre-cabeza':'Trícep Sobre la Cabeza',
+  'prensa-bilateral':'Prensa 45° Bilateral',
+  'aductores-maquina':'Aductores en Máquina',
+  'abductores-maquina':'Abductores en Máquina',
+  'bicep-predicador':'Curl Predicador',
+  'aperturas-polea':'Aperturas en Polea',
+  'vuelos-posteriores':'Vuelos Posteriores / Face Pull',
+  'peso-muerto-rumano':'Peso Muerto Rumano',
 };
 
 function getAllExKeys(){return Object.keys(EX_NAMES);}
@@ -2088,11 +2149,11 @@ function renderStats(){
 }
 
 function getNextRoutine(){
-  if(!sessionLog.length) return 'Upper A';
+  if(!sessionLog.length) return 'Push — Lunes';
   const last=[...sessionLog].sort((a,b)=>b.fecha.localeCompare(a.fecha))[0].rutina;
-  const rot=['Upper A — Lunes','Lower — Miércoles','Upper B — Viernes'];
-  const idx=rot.findIndex(r=>last.includes(r.split(' ')[0]+' '+r.split(' ')[1]));
-  return rot[(idx+1)%rot.length]||'Upper A';
+  const rot=['Push — Lunes','Pull — Miércoles','Piernas — Viernes'];
+  const idx=rot.findIndex(r=>last.startsWith(r.split(' ')[0]+' '));
+  return rot[(idx+1)%rot.length]||'Push — Lunes';
 }
 
 function renderExChart(){
