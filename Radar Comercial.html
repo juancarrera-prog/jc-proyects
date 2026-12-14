@@ -253,7 +253,7 @@
 
   <section class="panel">
     <h2>Pipeline detallado</h2>
-    <p class="mkt-note pipeline-date-note" style="margin-bottom:12px;">Ordenado por fecha de detección, de la más antigua a la más reciente. Se usa la fecha del Sheet o la última verificada si la conexión la omite. Si la fecha del primer correo difiere, también se muestra.</p>
+    <p class="mkt-note pipeline-date-note" style="margin-bottom:12px;">Ordenado por fecha de detección, de la más antigua a la más reciente. Se usa la fecha del Sheet o la última verificada si la conexión la omite. Si la fecha del primer correo difiere, también se muestra. Las fichas sin fecha verificada se ordenan por la referencia de cierre cuando está disponible.</p>
     <p class="filters-count pipeline-filter-count" id="pipelineFilterCount" role="status" aria-atomic="true"></p>
     <div class="table-scroll">
       <table>
@@ -678,6 +678,15 @@ const SNAPSHOT_ROWS = [
   ]
 ];
 // Fecha registrada en Pipeline y primer correo relevante localizado.
+// Referencias del cierre 2026 para ordenar fichas sin fecha de detección verificada.
+const DETECTION_ORDER_REFERENCES = new Map([
+  ["Novo Nordisk · Renovación", {order: 20260199, label: "ene 2026"}],
+  ["ICBC Digital", {order: 20260399, label: "mar 2026"}],
+  ["Banco Comafi", {order: 20260813, label: "13/08/2026"}],
+  ["ICBC Off", {order: 20260899, label: "ago 2026"}],
+  ["TP-Link", {order: 20261099, label: "oct 2026"}],
+]);
+
 const DETECTION_EVIDENCE = new Map([
   ["Elementos",["26/02/2026","24/07/2025"]],
   ["Pampa y Rabieta",["20/03/2026","25/03/2026"]],
@@ -888,12 +897,12 @@ function rowsToData(rows) {
       ultimo: (r[9] || "").trim() || "—",
       proxima: (r[10] || "").trim() || "—",
     };
-  }).sort((a, b) => detectionSortKey(a.detectionDate) - detectionSortKey(b.detectionDate));
+  }).sort((a, b) => detectionSortKey(a) - detectionSortKey(b));
 }
 
-function detectionSortKey(date) {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(date);
-  if (!match) return Number.MAX_SAFE_INTEGER;
+function detectionSortKey({prospect, detectionDate}) {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(detectionDate);
+  if (!match) return DETECTION_ORDER_REFERENCES.get(prospect)?.order ?? Number.MAX_SAFE_INTEGER;
   const [, day, month, year] = match;
   return Number(year + month + day);
 }
@@ -909,7 +918,8 @@ function detectionFor(name, raw) {
       };
     }
     if (mailDate) return { detectionDate: mailDate, detectionNote: "Fuente: correo" };
-    return { detectionDate: "Sin dato", detectionNote: "" };
+    const reference = DETECTION_ORDER_REFERENCES.get(name);
+    return { detectionDate: "Sin dato", detectionNote: reference ? "Referencia de cierre: " + reference.label : "" };
   }
   const isoDate = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   const localDate = value.match(/^(\d{1,2})[-/](\d{1,2})(?:[-/](\d{4}))?$/);
