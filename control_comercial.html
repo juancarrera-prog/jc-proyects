@@ -433,16 +433,32 @@ td {border-bottom-color:rgba(255,255,255,.09);}
       </div>
       <span id="estadoActualizacionDatos" role="status" style="font-size:10px;color:var(--text-muted)">Actualizando datos…</span>
       <button class="slack-btn" onclick="enviarAlertas()">Enviar alertas Slack</button>
-      <button class="slack-btn" onclick="enviarResumenEjecutivo()" style="background:linear-gradient(135deg,#e8001c,#c20018);color:#fff;border-color:#e8001c">Resumen Ejecutivo</button>
+      <button class="slack-btn" disabled title="Usar el desglose Por servicio; hay datos pendientes de confirmar" onclick="enviarResumenEjecutivo()" style="background:linear-gradient(135deg,#e8001c,#c20018);color:#fff;border-color:#e8001c">Resumen Ejecutivo</button>
     </div>
   </div>
 
   <!-- PAGE TABS -->
   <div class="page-tabs">
     <button class="page-tab active" onclick="switchPage('comercial', this)">Control Comercial</button>
-    <button class="page-tab" onclick="switchPage('rentabilidad', this)">Clientes Big 7 <span class="tab-badge" id="alertBadge" style="display:none">!</span></button>
+    <button class="page-tab" onclick="switchPage('rentabilidad', this)">Branding <span class="tab-badge" id="alertBadge" style="display:none">!</span></button>
     <button class="page-tab" onclick="switchPage('performance', this)">Performance</button>
     <button class="page-tab" onclick="switchPage('social', this)">Social</button>
+    <button class="page-tab" onclick="switchPage('servicios', this);renderServicios()">Por servicio</button>
+  </div>
+
+
+  <div id="avisoServiciosGlobal" role="status" style="padding:12px;margin:12px 0;border:1px solid #555;border-radius:6px;font-size:12px">Actualizando rentabilidad por servicio…</div>
+  <div class="page" id="page-servicios">
+    <h2 style="margin:16px 0">Rentabilidad por cliente y servicio · 2026</h2>
+    <p id="periodoServicios" style="color:var(--text-muted);font-size:12px">Ingresos y costos separados para decidir por servicio.</p>
+    <div id="mesesServicios" style="display:flex;gap:6px;flex-wrap:wrap;margin:16px 0"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:center">
+      <label>Bloque <select aria-label="Filtrar bloque de servicios" onchange="FILTRO_BLOQUE=this.value;renderServicios()"><option>Todos</option><option>Perfo</option><option>Dani</option><option>JP</option><option>Bagó</option><option>Otros</option></select></label>
+      <label>Servicio <select aria-label="Filtrar servicio" onchange="FILTRO_SERVICIO=this.value;renderServicios()"><option>Todos</option><option>Branding</option><option>Performance</option><option>Social</option><option>Creative</option><option>Consumer</option><option>Data Hub</option><option>Sin asignar</option></select></label>
+      <button class="dir-btn" id="btnProyeccionServicio" onclick="cambiarProyeccionServicios()">Diciembre: proyección aprobada</button>
+      <button class="dir-btn" id="btnOHServicios" onclick="OH_SERVICIOS=!OH_SERVICIOS;renderServicios()">Con OH</button>
+    </div>
+    <div id="contenidoServicios">Esperando datos auditados…</div>
   </div>
 
   <!-- ══════════════════════════════════════════ -->
@@ -734,7 +750,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
       </div>
       <div class="section-header">
         <div><div class="section-title">Tabla Consolidada · Rentabilidad</div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <div class="section-sub">CMB = Venta Facturable + Honorarios + Fees − Compra Indirecta · CMO % = CMO $ / Inv. Período</div>
+        <div class="section-sub">CMB de Branding, sin ingresos de otros servicios · CMO % = CMO $ / Inv. de Branding</div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
           <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#666;white-space:nowrap"><div style="width:8px;height:8px;border-radius:50%;background:#ff4455;flex-shrink:0"></div>CMO % &lt; 30%</div>
           <div style="width:1px;height:12px;background:#333"></div>
@@ -805,7 +821,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     </div>
     <div class="section-header">
       <div><div class="section-title">Tabla Consolidada · Performance</div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <div class="section-sub">Fee − Costo de Equipo · CMO % = CMO $ / Fee · Costos salariales según vigencia de cada mes · sin OH salvo que actives «Con OH».</div>
+        <div class="section-sub">Contribución − Costo de Equipo · CMO % = CMO $ / Contribución · Costos salariales según vigencia de cada mes · sin OH salvo que actives «Con OH».</div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
           <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#666;white-space:nowrap"><div style="width:8px;height:8px;border-radius:50%;background:#ff4455;flex-shrink:0"></div>CMO % ≤ 0%</div>
           <div style="width:1px;height:12px;background:#333"></div>
@@ -818,7 +834,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     <div class="table-card">
       <table>
         <thead><tr>
-          <th>Cliente</th><th class="num">Fee</th><th class="num">Costo Equipo</th>
+          <th>Cliente</th><th class="num">Contribución</th><th class="num">Costo Equipo</th>
           <th class="num">CMO $</th><th class="num">CMO %</th><th>Con OH</th>
         </tr></thead>
         <tbody id="tbodyPerfConsolidado"></tbody>
@@ -883,7 +899,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     <div class="section-header">
       <div><div class="section-title">Tabla Consolidada · Social</div>
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <div class="section-sub">Fee − Costo de Equipo · CMO % = CMO $ / Fee</div>
+        <div class="section-sub">Contribución − Costo de Equipo · CMO % = CMO $ / Contribución</div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
           <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#666;white-space:nowrap"><div style="width:8px;height:8px;border-radius:50%;background:#ff4455;flex-shrink:0"></div>CMO % ≤ 0%</div>
           <div style="width:1px;height:12px;background:#333"></div>
@@ -896,7 +912,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     <div class="table-card">
       <table>
         <thead><tr>
-          <th>Cliente</th><th class="num">Fee</th><th class="num">Costo Equipo</th>
+          <th>Cliente</th><th class="num">Contribución</th><th class="num">Costo Equipo</th>
           <th class="num">CMO $</th><th class="num">CMO %</th><th>Con OH</th>
         </tr></thead>
         <tbody id="tbodySocialConsolidado"></tbody>
@@ -1362,10 +1378,8 @@ function renderKPIsComercial(clientes) {
   const b7vsCmb = b7CmbPresup > 0 ? ((b7Cmb - b7CmbPresup) / b7CmbPresup) * 100 : null;
   // CMB % = CMB / facturación total, igual que clientes y Total Agencia.
   const b7cmbPct = b7Ingresos !== 0 ? (b7Cmb / b7Ingresos) * 100 : null;
-  const b7cons = clientesBig7.length > 0
-    ? clientesBig7.reduce((a,r) => a + (parseFloat(r.consumidoAnual)||0), 0) / clientesBig7.length
-    : null;
   const b7presupAnual = clientesBig7.reduce((a,r) => a + (parseFloat(r.presupAnual)||0), 0);
+  const b7cons = b7presupAnual > 0 ? b7Inv / b7presupAnual * 100 : null;
   renderKPIsGauge({
     inv: b7Inv, presup: b7Presup,
     vs: b7vsPct!=null ? b7vsPct.toFixed(1) : null,
@@ -1919,12 +1933,9 @@ function actualizarVigenciasSalariales() {
 function getColCostoSocial(mes) { return columnaCostoVigente(TABLA_COSTOS_SOCIAL, mes); }
 function getCostoPuestoSocial(puesto, mes) { const col=getColCostoSocial(mes); return (TABLA_COSTOS_SOCIAL[puesto]&&TABLA_COSTOS_SOCIAL[puesto][col])||0; }
 
-function calcCostoEquipoSocial(cliente, mes) {
-  if (mes==='Total') return MESES_2026.filter(m=>m!=='Total').reduce((a,m)=>a+calcCostoEquipoSocial(cliente,m),0);
-  const puestos=(CLIENTES_FTE_SOCIAL[cliente]&&CLIENTES_FTE_SOCIAL[cliente][mes])||{};
-  let total=0;
-  for (const [p,fte] of Object.entries(puestos)) total+=getCostoPuestoSocial(p,mes)*fte;
-  return total/1000000;
+function calcCostoEquipoSocial(cliente,mes){
+  const meses=mes==='Total'?(MESES_SOCIAL_SELECCIONADOS.length?MESES_SOCIAL_SELECCIONADOS:_mesesPorDefecto()):[mes];
+  return meses.reduce((a,m)=>a+costoServicio(cliente,'Social',m),0)/1e6;
 }
 
 let MESES_SOCIAL_SELECCIONADOS = [];
@@ -1971,32 +1982,20 @@ function toggleIncluirIgnisSocial() {
   renderSocialCompleto();
 }
 
-function calcRentabilidadSocial() {
-  const meses = MESES_SOCIAL_SELECCIONADOS.length ? MESES_SOCIAL_SELECCIONADOS : _mesesPorDefecto();
-  return Object.keys(DIRECTORES_SOCIAL)
-    .filter(nombre => INCLUIR_IGNIS_SOCIAL || nombre !== 'Ignis M&C')
-    .map(nombre => {
-    let totalCosto=0, totalFte=0, fee=0;
-    meses.forEach(m=>{
-      totalCosto+=calcCostoEquipoSocial(nombre,m);
-      const p=(CLIENTES_FTE_SOCIAL[nombre]&&CLIENTES_FTE_SOCIAL[nombre][m])||{};
-      totalFte+=Object.values(p).reduce((a,b)=>a+b,0);
-      fee+=(INGRESOS_SOCIAL[nombre]&&INGRESOS_SOCIAL[nombre][m])||0;
-    });
-    const cm=fee-totalCosto; const cmPct=fee>0?(cm/fee)*100:0;
-    return {nombre,ingresos:fee,costoEq:totalCosto,cm,cmPct,fte:totalFte};
-  });
+function calcRentabilidadSocial(){
+  const meses=MESES_SOCIAL_SELECCIONADOS.length?MESES_SOCIAL_SELECCIONADOS:_mesesPorDefecto();avisoAreaServicios('Social',meses);
+  return rentabilidadAreaAuditada('Social',Object.keys(DIRECTORES_SOCIAL).filter(c=>INCLUIR_IGNIS_SOCIAL||c!=='Ignis M&C'),meses);
 }
 
 function renderKPIsSocial(rows) {
   const tIng=rows.reduce((a,r)=>a+r.ingresos,0);
   const tCosto=ohActivoSocial?rows.reduce((a,r)=>a+r.costoEq*(1+OH_SOCIAL),0):rows.reduce((a,r)=>a+r.costoEq,0);
-  const tCM=tIng-tCosto; const tPct=tIng>0?(tCM/tIng)*100:0;
+  const tCM=tIng-tCosto; const tPct=tIng>0?(tCM/tIng)*100 : NaN;
   document.getElementById('kpisSocial').innerHTML=`
-    <div class="kpi"><div class="kpi-label">Fees</div><div class="kpi-value" style="font-size:26px">${fmtM(tIng)}</div><div class="kpi-sub">Fee facturado al cliente</div><div class="kpi-accent" style="background:#4488ff"></div></div>
+    <div class="kpi"><div class="kpi-label">Contribución</div><div class="kpi-value" style="font-size:26px">${fmtM(tIng)}</div><div class="kpi-sub">CMB del servicio, incluyendo fees</div><div class="kpi-accent" style="background:#4488ff"></div></div>
     <div class="kpi"><div class="kpi-label">Costo Equipo Total</div><div class="kpi-value" style="font-size:26px">${fmtM(tCosto)}</div><div class="kpi-sub">FTE x Costo Compania${ohActivoSocial?' (con OH)':''}</div><div class="kpi-accent" style="background:var(--yellow)"></div></div>
-    <div class="kpi"><div class="kpi-label">CMO Total</div><div class="kpi-value" style="font-size:26px;color:${tCM>=0?'#00c853':'#ff4455'}">${fmtM(tCM)}</div><div class="kpi-sub">Fee − Costo Equipo</div><div class="kpi-accent" style="background:var(--green)"></div></div>
-    <div class="kpi"><div class="kpi-label">CMO % Promedio</div><div class="kpi-value" style="font-size:26px;color:${tPct>=20?'#00c853':tPct>=5?'#f5c400':'#ff4455'}">${tPct.toFixed(1)}%</div><div class="kpi-sub">CMO $ / Fee Total</div><div class="kpi-accent" style="background:var(--purple)"></div></div>`;
+    <div class="kpi"><div class="kpi-label">CMO Total</div><div class="kpi-value" style="font-size:26px;color:${tCM>=0?'#00c853':'#ff4455'}">${fmtM(tCM)}</div><div class="kpi-sub">Contribución − Costo Equipo</div><div class="kpi-accent" style="background:var(--green)"></div></div>
+    <div class="kpi"><div class="kpi-label">CMO % Promedio</div><div class="kpi-value" style="font-size:26px;color:${tPct>=20?'#00c853':tPct>=5?'#f5c400':'#ff4455'}">${fmtPctBig7(tPct)}</div><div class="kpi-sub">CMO $ / Contribución</div><div class="kpi-accent" style="background:var(--purple)"></div></div>`;
 }
 
 function renderSocialConsolidado(rows) {
@@ -2005,7 +2004,7 @@ function renderSocialConsolidado(rows) {
     const d=DIRECTORES_SOCIAL[r.nombre]||{};
     const costoD=ohActivoSocial?r.costoEq*(1+OH_SOCIAL):r.costoEq;
     const cmD=r.ingresos-costoD;
-    const pctD=r.ingresos>0?(cmD/r.ingresos)*100:0;
+    const pctD=r.ingresos>0?(cmD/r.ingresos)*100 : NaN;
     const pct=Math.max(0,Math.min(100,(cmD/maxCM)*100));
     const barColor=pctD>=25?'#00c853':pctD>0?'#f5c400':'#ff4455';
     return `<tr>
@@ -2013,23 +2012,23 @@ function renderSocialConsolidado(rows) {
       <td class="num" style="color:#aaa">${fmtM(r.ingresos)}</td>
       <td class="num" style="color:var(--yellow)">${fmtM(costoD)}</td>
       <td class="num"><div class="cm-bar-wrap"><div class="cm-bar-bg"><div class="cm-bar-fill" style="width:${pct.toFixed(0)}%;background:${barColor}"></div></div><span style="min-width:65px;text-align:right;color:${cmD>=0?'#f0f0f0':'#ff4455'}">${fmtM(cmD)}</span></div></td>
-      <td class="num" style="color:${pctD>=25?'#00c853':pctD>0?'#f5c400':'#ff4455'};font-weight:600">${pctD.toFixed(1)}%</td>
+      <td class="num" style="color:${pctD>=25?'#00c853':pctD>0?'#f5c400':'#ff4455'};font-weight:600">${fmtPctBig7(pctD)}</td>
       <td>${ohActivoSocial?getSemaforoOH(pctD,true):''}</td></tr>`;
   }).join('');
   const tI=rows.reduce((a,r)=>a+r.ingresos,0);
   const tC=ohActivoSocial?rows.reduce((a,r)=>a+r.costoEq*(1+OH_SOCIAL),0):rows.reduce((a,r)=>a+r.costoEq,0);
-  const tM=tI-tC; const tP=tI>0?(tM/tI)*100:0;
-  html+=`<tr class="total-row"><td>TOTAL</td><td class="num">${fmtM(tI)}</td><td class="num">${fmtM(tC)}</td><td class="num" style="color:${tM>=0?'#f0f0f0':'#ff4455'}">${fmtM(tM)}</td><td class="num" style="color:${tP>=25?'#00c853':tP>0?'#f5c400':'#ff4455'}">${tP.toFixed(1)}%</td><td></td></tr>`;
+  const tM=tI-tC; const tP=tI>0?(tM/tI)*100 : NaN;
+  html+=`<tr class="total-row"><td>TOTAL</td><td class="num">${fmtM(tI)}</td><td class="num">${fmtM(tC)}</td><td class="num" style="color:${tM>=0?'#f0f0f0':'#ff4455'}">${fmtM(tM)}</td><td class="num" style="color:${tP>=25?'#00c853':tP>0?'#f5c400':'#ff4455'}">${fmtPctBig7(tP)}</td><td></td></tr>`;
   document.getElementById('tbodySocialConsolidado').innerHTML=html;
 }
 
 function renderRankingSocial(rows) {
   const medals=['1','2','3'];
-  const rowsD=rows.map(r=>{const costoD=ohActivoSocial?r.costoEq*(1+OH_SOCIAL):r.costoEq;const cmD=r.ingresos-costoD;const pctD=r.ingresos>0?(cmD/r.ingresos)*100:0;return{...r,cmD,pctD};});
+  const rowsD=rows.map(r=>{const costoD=ohActivoSocial?r.costoEq*(1+OH_SOCIAL):r.costoEq;const cmD=r.ingresos-costoD;const pctD=r.ingresos>0?(cmD/r.ingresos)*100 : NaN;return{...r,cmD,pctD};});
   const byCM=[...rowsD].sort((a,b)=>b.cmD-a.cmD);
   const byPct=[...rowsD].sort((a,b)=>b.pctD-a.pctD);
   document.getElementById('rankingSocialCM').innerHTML=byCM.map((r,i)=>{const d=DIRECTORES_SOCIAL[r.nombre]||{};return`<div class="rank-item"><div class="rank-num">${medals[i]||(i+1)}</div><div class="rank-name"><div class="client-dot" style="background:${d.color||'#606060'};display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle"></div>${r.nombre}</div><div class="rank-val" style="color:${r.cmD>=0?'#00c853':'#ff4455'}">${fmtM(r.cmD)}</div></div>`;}).join('');
-  document.getElementById('rankingSocialPct').innerHTML=byPct.map((r,i)=>`<div class="rank-item"><div class="rank-num">${medals[i]||(i+1)}</div><div class="rank-name">${r.nombre}</div><div class="rank-val" style="color:${r.pctD>=25?'#00c853':r.pctD>0?'#f5c400':'#ff4455'}">${r.pctD.toFixed(1)}%</div></div>`).join('');
+  document.getElementById('rankingSocialPct').innerHTML=byPct.map((r,i)=>`<div class="rank-item"><div class="rank-num">${medals[i]||(i+1)}</div><div class="rank-name">${r.nombre}</div><div class="rank-val" style="color:${r.pctD>=25?'#00c853':r.pctD>0?'#f5c400':'#ff4455'}">${fmtPctBig7(r.pctD)}</div></div>`).join('');
 }
 
 let chartSocialInstance = null;
@@ -2090,40 +2089,8 @@ function selectClienteSocial(cliente,btn) {
   renderDetalleSocial(cliente);
 }
 
-function renderDetalleSocial(cliente) {
-  const mes=MES_ACTIVO_SOCIAL;
-  const colCosto=getColCostoSocial(mes);
-  const vigEl=document.getElementById('vigenciaMesSocial');
-  if(vigEl) vigEl.textContent=colCosto;
-  const fteActual=(CLIENTES_FTE_SOCIAL[cliente]&&CLIENTES_FTE_SOCIAL[cliente][mes])||{};
-  const ingActual=(INGRESOS_SOCIAL[cliente]&&INGRESOS_SOCIAL[cliente][mes])||0;
-  const ingEl=document.getElementById('ingresosEditableSocial');
-  if(ingEl) ingEl.value=ingActual||'';
-  renderFTEVendidoInputs(cliente,'social');
-  const puestos=Object.keys(TABLA_COSTOS_SOCIAL);
-  const totalCostoRaw=puestos.reduce((acc,p)=>{const fte=fteActual[p]||0;return acc+getCostoPuestoSocial(p,mes)*fte;},0);
-  const totalCosto=totalCostoRaw/1000000;
-  let html=puestos.map(puesto=>{
-    const costoUnit=getCostoPuestoSocial(puesto,mes),fteVal=fteActual[puesto]||0,costoMes=(costoUnit*fteVal)/1000000;
-    const pct=totalCosto>0?(costoMes/totalCosto)*100:0;
-    const barW=Math.min(pct,100).toFixed(0);
-    return `<tr>
-      <td style="color:${fteVal>0?'var(--text)':'#404040'}">${puesto}</td>
-      <td class="num"><input type="number" step="0.01" min="0" value="${fteVal?(fteVal*100).toFixed(2):''}" placeholder="0"
-        style="background:transparent;border:none;border-bottom:1px solid ${fteVal>0?'var(--purple)':'var(--border)'};color:var(--text);font-family:'Inter',sans-serif;font-size:13px;width:80px;text-align:right;outline:none;padding:2px 4px"
-        onchange="saveFTESocial('${cliente}','${mes}','${puesto}',this.value)"
-        onfocus="this.style.borderBottomColor='var(--purple)'" onblur="this.style.borderBottomColor=this.value?'var(--purple)':'var(--border)'">
-      </td>
-      <td class="num" style="color:${fteVal>0?'var(--yellow)':'#404040'}">${fmtCosto(costoUnit)}</td>
-      <td class="num" style="color:${fteVal>0?'#f0f0f0':'#404040'};font-size:12px">${fteVal>0?fmtM(costoMes):'—'}</td>
-      <td class="num"><div style="display:flex;align-items:center;gap:6px">
-        <div style="flex:1;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden">
-          <div style="width:${barW}%;height:100%;background:var(--purple);border-radius:2px"></div></div>
-        <span style="font-size:11px;color:#606060;min-width:32px;text-align:right">${fteVal>0?pct.toFixed(1)+'%':''}</span>
-      </div></td></tr>`;
-  }).join('');
-  html+=`<tr class="total-row"><td colspan="2">TOTAL - ${cliente} - ${mes}</td><td style="color:var(--text-muted);font-size:11px">Col: ${colCosto}</td><td class="num" style="color:var(--yellow)">${fmtM(totalCosto)}</td><td class="num" style="color:#aaa">100%</td></tr>`;
-  document.getElementById('tbodySocialDetalle').innerHTML=html;
+function renderDetalleSocial(cliente){
+  renderFTEVendidoInputs(cliente,'social');detalleServicioAuditado(cliente,'Social',MES_ACTIVO_SOCIAL,'tbodySocialDetalle',MESES_SOCIAL_SELECCIONADOS.length?MESES_SOCIAL_SELECCIONADOS:_mesesPorDefecto(),ohActivoSocial);
 }
 
 function saveFTESocial(cliente,mes,puesto,valor) {
@@ -2758,6 +2725,7 @@ async function loadData({background = false} = {}) {
     if (json.fees_perf_auto)   INGRESOS_PERF   = json.fees_perf_auto;
     if (json.fees_social_auto) INGRESOS_SOCIAL = json.fees_social_auto;
     verificarIntegridadFees(json);
+    cargarServicios2026(json);
     if (json.fte_vendido_perf_auto)   FTE_VENDIDO_PERF   = json.fte_vendido_perf_auto;
     if (json.fte_vendido_social_auto) FTE_VENDIDO_SOCIAL = json.fte_vendido_social_auto;
 
@@ -2878,42 +2846,13 @@ function switchPerfTab(tab, btn) {
 /* PERFORMANCE - calculos */
 function getColCostoPerf(mes) { return columnaCostoVigente(TABLA_COSTOS_PERF, mes); }
 function getCostoPuestoPerf(puesto, mes) { const col=getColCostoPerf(mes); return (TABLA_COSTOS_PERF[puesto]&&TABLA_COSTOS_PERF[puesto][col])||0; }
-function calcCostoEquipoPerf(cliente, mes) {
-  if (mes === 'Total') {
-    return MESES_2026.filter(m=>m!=='Total').reduce((acc,m)=>acc+calcCostoEquipoPerf(cliente,m),0);
-  }
-  // TABLA_COSTOS_PERF en pesos enteros → millones
-  const puestos=(CLIENTES_FTE_PERF[cliente]&&CLIENTES_FTE_PERF[cliente][mes])||{};
-  let total=0;
-  for (const [p,fte] of Object.entries(puestos)) total+=getCostoPuestoPerf(p,mes)*fte;
-  return total/1000000;
+function calcCostoEquipoPerf(cliente,mes){
+  const meses=mes==='Total'?(MESES_PERF_SELECCIONADOS.length?MESES_PERF_SELECCIONADOS:_mesesPorDefecto()):[mes];
+  return meses.reduce((a,m)=>a+costoServicio(cliente,'Performance',m),0)/1e6;
 }
-function getCmbCliente(nombre, mes) {
-  // Para clientes Big 7: toma CMB del Sheet (DATA.clientes)
-  // Para clientes Performance: toma de INGRESOS_PERF (cargado manualmente en millones)
-  const clienteData = (DATA&&DATA.clientes||[]).find(c=>c.nombre===nombre);
-  let cmbBase;
-  // Siempre usar INGRESOS_PERF para clientes de Performance (aunque existan en Big 7)
-  const esPerfCliente = Object.keys(DIRECTORES_PERF).includes(nombre);
-  if (esPerfCliente) {
-    if (mes === 'Total') {
-      cmbBase = MESES_2026.filter(m=>m!=='Total').reduce((_,m)=>_+((INGRESOS_PERF[nombre]&&INGRESOS_PERF[nombre][m])||0), 0);
-    } else {
-      cmbBase = (INGRESOS_PERF[nombre]&&INGRESOS_PERF[nombre][mes])||0;
-    }
-  } else {
-    // Big 7: toma CMB del Sheet
-    if (mes === 'Total') {
-      cmbBase = clienteData ? (clienteData.cmb||0) : 0;
-    } else {
-      cmbBase = clienteData ? (clienteData.cmb||0) : 0;
-    }
-  }
-  // Sumar diferencial programmatic
-  const dif = (mes==='Total')
-    ? MESES_2026.filter(m=>m!=='Total').reduce((_,m)=>_+((DIFERENCIAL_PERF[nombre]&&DIFERENCIAL_PERF[nombre][m])||0),0)
-    : ((DIFERENCIAL_PERF[nombre]&&DIFERENCIAL_PERF[nombre][mes])||0);
-  return cmbBase + dif;
+function getCmbCliente(nombre,mes){
+  const meses=mes==='Total'?(MESES_PERF_SELECCIONADOS.length?MESES_PERF_SELECCIONADOS:_mesesPorDefecto()):[mes];
+  const a=agregarServicioPeriodo(nombre,'Performance',meses);return a.completo?a.contribucion/1e6:NaN;
 }
 
 function getInvCliente(nombre, mes) {
@@ -2980,7 +2919,7 @@ let PERF_SEGMENTO = 'total'; // 'total' | 'nacional' | 'internacional'
 // en vez de Object.keys(DIRECTORES_PERF) directo, para que ambos filtros no se pisen.
 function clientesPerfVisibles() {
   let clientes = Object.keys(DIRECTORES_PERF).filter(c => INCLUIR_BAGO_PERF || c !== 'Bagó');
-  if (PERF_SEGMENTO === 'nacional')           clientes = clientes.filter(c => CLIENTES_PERF_NACIONAL.includes(c));
+  if (PERF_SEGMENTO === 'nacional')           clientes = clientes.filter(c => !CLIENTES_PERF_INTERNACIONAL.includes(c) && c !== 'Central Assets · sin marca');
   else if (PERF_SEGMENTO === 'internacional') clientes = clientes.filter(c => CLIENTES_PERF_INTERNACIONAL.includes(c));
   return clientes;
 }
@@ -2992,21 +2931,9 @@ function switchPerfSegmento(segmento, btn) {
   renderPerfCompleto();
 }
 
-function calcRentabilidadPerf() {
-  const meses = MESES_PERF_SELECCIONADOS.length ? MESES_PERF_SELECCIONADOS : _mesesPorDefecto();
-  return clientesPerfVisibles()
-    .map(nombre => {
-    let totalCosto=0, totalFte=0, fee=0;
-    meses.forEach(m=>{
-      totalCosto+=calcCostoEquipoPerf(nombre,m);
-      const p=(CLIENTES_FTE_PERF[nombre]&&CLIENTES_FTE_PERF[nombre][m])||{};
-      totalFte+=Object.values(p).reduce((a,b)=>a+b,0);
-      fee+=getCmbCliente(nombre,m); // Fee = INGRESOS_PERF + Diferencial
-    });
-    const cm=fee-totalCosto;
-    const cmPct=fee>0?(cm/fee)*100:0;
-    return {nombre,ingresos:fee,costoEq:totalCosto,cm,cmPct,fte:totalFte};
-  });
+function calcRentabilidadPerf(){
+  const meses=MESES_PERF_SELECCIONADOS.length?MESES_PERF_SELECCIONADOS:_mesesPorDefecto();avisoAreaServicios('Performance',meses);
+  return rentabilidadAreaAuditada('Performance',clientesPerfVisibles(),meses);
 }
 
 /* PERFORMANCE - render */
@@ -3041,12 +2968,12 @@ function renderKPIsPerf(rows) {
     ? rows.reduce((a,r)=>a+r.costoEq*(1+OH_PERF), 0)
     : rows.reduce((a,r)=>a+r.costoEq, 0);
   const tCM  = tIng - tCosto;
-  const tPct = tIng>0 ? (tCM/tIng)*100 : 0;
+  const tPct = tIng>0 ? (tCM/tIng)*100 : NaN;
   document.getElementById('kpisPerf').innerHTML=`
-    <div class="kpi"><div class="kpi-label">Fees</div><div class="kpi-value" style="font-size:26px">${fmtM(tIng)}</div><div class="kpi-sub">Fee facturado al cliente</div><div class="kpi-accent" style="background:#4488ff"></div></div>
+    <div class="kpi"><div class="kpi-label">Contribución</div><div class="kpi-value" style="font-size:26px">${fmtM(tIng)}</div><div class="kpi-sub">CMB del servicio, incluyendo fees</div><div class="kpi-accent" style="background:#4488ff"></div></div>
     <div class="kpi"><div class="kpi-label">Costo Equipo Total</div><div class="kpi-value" style="font-size:26px">${fmtM(tCosto)}</div><div class="kpi-sub">FTE x Costo Compania${ohActivoPerf?' (con OH)':''}</div><div class="kpi-accent" style="background:var(--yellow)"></div></div>
-    <div class="kpi"><div class="kpi-label">CMO Total</div><div class="kpi-value" style="font-size:26px;color:${tCM>=0?'#00c853':'#ff4455'}">${fmtM(tCM)}</div><div class="kpi-sub">Fee − Costo Equipo</div><div class="kpi-accent" style="background:var(--green)"></div></div>
-    <div class="kpi"><div class="kpi-label">CMO % Promedio</div><div class="kpi-value" style="font-size:26px;color:${tPct>=20?'#00c853':tPct>=5?'#f5c400':'#ff4455'}">${tPct.toFixed(1)}%</div><div class="kpi-sub">CMO $ / Fee Total</div><div class="kpi-accent" style="background:var(--purple)"></div></div>`;
+    <div class="kpi"><div class="kpi-label">CMO Total</div><div class="kpi-value" style="font-size:26px;color:${tCM>=0?'#00c853':'#ff4455'}">${fmtM(tCM)}</div><div class="kpi-sub">Contribución − Costo Equipo</div><div class="kpi-accent" style="background:var(--green)"></div></div>
+    <div class="kpi"><div class="kpi-label">CMO % Promedio</div><div class="kpi-value" style="font-size:26px;color:${tPct>=20?'#00c853':tPct>=5?'#f5c400':'#ff4455'}">${fmtPctBig7(tPct)}</div><div class="kpi-sub">CMO $ / Contribución</div><div class="kpi-accent" style="background:var(--purple)"></div></div>`;
 }
 function renderPerfConsolidado(rows) {
   const maxCM=Math.max(...rows.map(r=>r.cm));
@@ -3056,7 +2983,7 @@ function renderPerfConsolidado(rows) {
     const costoDisplay = ohActivoPerf ? r.costoEq*(1+OH_PERF) : r.costoEq;
     const cmDisplay = r.ingresos - costoDisplay;
     // CMO% = CMO$ / Fee (r.ingresos)
-    const cmPctDisplay = r.ingresos>0 ? (cmDisplay/r.ingresos)*100 : 0;
+    const cmPctDisplay = r.ingresos>0 ? (cmDisplay/r.ingresos)*100 : NaN;
     const pct=maxCM>0?Math.max(0,Math.min(100,(cmDisplay/maxCM)*100)):0;
     const barColor=cmPctDisplay>35?'#00c853':cmPctDisplay>=30?'#f5c400':'#ff4455';
     return `<tr>
@@ -3064,14 +2991,14 @@ function renderPerfConsolidado(rows) {
       <td class="num" style="color:#aaa">${fmtM(r.ingresos)}</td>
       <td class="num" style="color:var(--yellow)">${fmtM(costoDisplay)}</td>
       <td class="num"><div class="cm-bar-wrap"><div class="cm-bar-bg"><div class="cm-bar-fill" style="width:${pct.toFixed(0)}%;background:${barColor}"></div></div><span style="min-width:65px;text-align:right;color:${cmDisplay>=0?'#f0f0f0':'#ff4455'}">${fmtM(cmDisplay)}</span></div></td>
-      <td class="num" style="color:${cmPctDisplay>=25?'#00c853':cmPctDisplay>0?'#f5c400':'#ff4455'};font-weight:600">${cmPctDisplay.toFixed(1)}%</td>
+      <td class="num" style="color:${cmPctDisplay>=25?'#00c853':cmPctDisplay>0?'#f5c400':'#ff4455'};font-weight:600">${fmtPctBig7(cmPctDisplay)}</td>
       <td>${ohActivoPerf ? getSemaforoOH(cmPctDisplay, true) : ''}</td></tr>`;
   }).join('');
   const tI=rows.reduce((a,r)=>a+r.ingresos,0);
   const tC=ohActivoPerf ? rows.reduce((a,r)=>a+r.costoEq*(1+OH_PERF),0) : rows.reduce((a,r)=>a+r.costoEq,0);
   const tM=tI-tC;
-  const tP=tI>0?(tM/tI)*100:0;
-  html+=`<tr class="total-row"><td>TOTAL</td><td class="num">${fmtM(tI)}</td><td class="num">${fmtM(tC)}</td><td class="num" style="color:${tM>=0?'#f0f0f0':'#ff4455'}">${fmtM(tM)}</td><td class="num" style="color:${tP>=25?'#00c853':tP>0?'#f5c400':'#ff4455'}">${tP.toFixed(1)}%</td><td></td></tr>`;
+  const tP=tI>0?(tM/tI)*100 : NaN;
+  html+=`<tr class="total-row"><td>TOTAL</td><td class="num">${fmtM(tI)}</td><td class="num">${fmtM(tC)}</td><td class="num" style="color:${tM>=0?'#f0f0f0':'#ff4455'}">${fmtM(tM)}</td><td class="num" style="color:${tP>=25?'#00c853':tP>0?'#f5c400':'#ff4455'}">${fmtPctBig7(tP)}</td><td></td></tr>`;
   document.getElementById('tbodyPerfConsolidado').innerHTML=html;
 }
 function renderRankingPerf(rows) {
@@ -3080,13 +3007,13 @@ function renderRankingPerf(rows) {
   const rowsDisplay = rows.map(r => {
     const costoD = ohActivoPerf ? r.costoEq*(1+OH_PERF) : r.costoEq;
     const cmD    = r.ingresos - costoD;
-    const pctD   = r.ingresos>0 ? (cmD/r.ingresos)*100 : 0;
+    const pctD   = r.ingresos>0 ? (cmD/r.ingresos)*100 : NaN;
     return {...r, cmD, pctD};
   });
   const byCM  = [...rowsDisplay].sort((a,b)=>b.cmD-a.cmD);
   const byPct = [...rowsDisplay].sort((a,b)=>b.pctD-a.pctD);
   document.getElementById('rankingPerfCM').innerHTML=byCM.map((r,i)=>{const d=DIRECTORES_PERF[r.nombre]||{};return`<div class="rank-item"><div class="rank-num">${medals[i]||(i+1)}</div><div class="rank-name"><div class="client-dot" style="background:${d.color||'#606060'};display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle"></div>${r.nombre}</div><div class="rank-val" style="color:${r.cmD>=0?'#00c853':'#ff4455'}">${fmtM(r.cmD)}</div></div>`;}).join('');
-  document.getElementById('rankingPerfPct').innerHTML=byPct.map((r,i)=>`<div class="rank-item"><div class="rank-num">${medals[i]||(i+1)}</div><div class="rank-name">${r.nombre}</div><div class="rank-val" style="color:${r.pctD>35?'#00c853':r.pctD>=30?'#f5c400':'#ff4455'}">${r.pctD.toFixed(1)}%</div></div>`).join('');
+  document.getElementById('rankingPerfPct').innerHTML=byPct.map((r,i)=>`<div class="rank-item"><div class="rank-num">${medals[i]||(i+1)}</div><div class="rank-name">${r.nombre}</div><div class="rank-val" style="color:${r.pctD>35?'#00c853':r.pctD>=30?'#f5c400':'#ff4455'}">${fmtPctBig7(r.pctD)}</div></div>`).join('');
 }
 let chartPerfInstance=null;
 function renderChartPerf(rows) {
@@ -3119,41 +3046,9 @@ function selectClientePerf(nombre,btn,color) {
   btn.classList.add('active'); btn.style.background=color; btn.style.borderColor=color; btn.style.color='white';
   renderDetallePerf(nombre);
 }
-function renderDetallePerf(cliente) {
-  // Mes selector detalle
-  const cont=document.getElementById('mesSelectorPerfDetalle');
-  if(cont) cont.innerHTML=MESES_2026.map(m=>`<button class="dir-btn${m===MES_ACTIVO_PERF?' active':''}" style="font-size:11px;padding:6px 13px" onclick="setMesPerfDetalleActivo('${m}',this)">${m}</button>`).join('');
-  actualizarBannerVigenciaPerf();
-  const mes=MES_ACTIVO_PERF, puestos=Object.keys(TABLA_COSTOS_PERF);
-  const fteActual=(CLIENTES_FTE_PERF[cliente]&&CLIENTES_FTE_PERF[cliente][mes])||{};
-  // INGRESOS_PERF y DIFERENCIAL_PERF en millones; TABLA_COSTOS_PERF en pesos enteros → /1.000.000
-  const ingActual=(INGRESOS_PERF[cliente]&&INGRESOS_PERF[cliente][mes])||0;
-  const difActual=(DIFERENCIAL_PERF[cliente]&&DIFERENCIAL_PERF[cliente][mes])||0;
-  const ingEl=document.getElementById('ingresosEditablePerf');
-  if(ingEl) ingEl.value=ingActual||'';
-  renderFTEVendidoInputs(cliente,'perf');
-  const difEl=document.getElementById('diferencialPerfInput');
-  if(difEl) difEl.value=difActual||'';
-  const totalIngLabel=document.getElementById('totalIngresosPerf');
-  if(totalIngLabel){
-    const totalIng=ingActual+difActual;
-    totalIngLabel.textContent=totalIng>0?'Total: '+fmtM(totalIng):'';
-  }
-  const totalCostoRaw=puestos.reduce((acc,p)=>{const fte=fteActual[p]||0;return acc+getCostoPuestoPerf(p,mes)*fte;},0);
-  const totalCosto=totalCostoRaw/1000000; // pesos enteros → millones
-  let html=puestos.map(puesto=>{
-    const costoUnit=getCostoPuestoPerf(puesto,mes), fteVal=fteActual[puesto]||0, costoMes=(costoUnit*fteVal)/1000000;
-    const pcTot=totalCosto>0?(costoMes/totalCosto)*100:0, rowStyle=fteVal>0?'':'opacity:0.35';
-    return `<tr style="${rowStyle}">
-      <td style="font-weight:500;font-size:13px">${puesto}</td>
-      <td class="num"><input type="number" class="fte-inline-input" value="${fteVal?(fteVal*100).toFixed(2):''}" placeholder="100" min="0" step="0.01" onchange="saveFTEPerf('${cliente}','${mes}','${puesto}',this.value)"></td>
-      <td class="num" style="color:var(--yellow);font-size:12px">${fmtCosto(costoUnit)}</td>
-      <td class="num" style="color:${fteVal>0?'#f0f0f0':'#404040'};font-size:12px">${fteVal>0?fmtM(costoMes):'—'}</td>
-      <td class="num">${fteVal>0?`<div class="cm-bar-wrap"><div class="cm-bar-bg"><div class="cm-bar-fill" style="width:${Math.min(pcTot,100).toFixed(0)}%;background:var(--purple)"></div></div><span style="min-width:36px;text-align:right;color:#aaa;font-size:11px">${pcTot.toFixed(1)}%</span></div>`:'<span style="color:#303030;font-size:11px">—</span>'}</td>
-    </tr>`;
-  }).join('');
-  html+=`<tr class="total-row"><td colspan="2">TOTAL - ${cliente} - ${mes}</td><td style="color:var(--text-muted);font-size:11px">Col: ${getColCostoPerf(mes)}</td><td class="num" style="color:var(--yellow)">${fmtM(totalCosto)}</td><td class="num" style="color:#aaa">100%</td></tr>`;
-  document.getElementById('tbodyPerfDetalle').innerHTML=html;
+function renderDetallePerf(cliente){
+  const cont=document.getElementById('mesSelectorPerfDetalle');if(cont)cont.innerHTML=MESES_2026.map(m=>`<button class="dir-btn${m===MES_ACTIVO_PERF?' active':''}" onclick="setMesPerfDetalleActivo('${m}',this)">${m}</button>`).join('');
+  actualizarBannerVigenciaPerf();renderFTEVendidoInputs(cliente,'perf');detalleServicioAuditado(cliente,'Performance',MES_ACTIVO_PERF,'tbodyPerfDetalle',MESES_PERF_SELECCIONADOS.length?MESES_PERF_SELECCIONADOS:_mesesPorDefecto(),ohActivoPerf);
 }
 function setMesPerfDetalleActivo(mes,btn) {
   MES_ACTIVO_PERF=mes;
@@ -3252,20 +3147,7 @@ function mostrarAvisoCostosBig7(mensajes) {
   }
   box.textContent = 'Costo de equipo incompleto — ' + [...new Set(mensajes)].join(' · ') + '. Los costos y CMO afectados se muestran como — hasta completar los datos.';
 }
-function recursosCosteoBig7(cliente, mes) {
-  if (cliente !== 'Bagó') return (CLIENTES_FTE[cliente] && CLIENTES_FTE[cliente][mes]) || {};
-  const diag = DOTACION_BAGO_BRANDING && DOTACION_BAGO_BRANDING.diagnostico;
-  if (!diag || !diag.meses || !diag.meses[mes] || !diag.meses[mes].ok || !DOTACION_BAGO_BRANDING.meses[mes]) {
-    ERRORES_COSTOS_BIG7.add('Bagó: falta dotación aprobada de ' + mes + ' en Dotacion_Bago_Branding');
-    return null;
-  }
-  const recursos = DOTACION_BAGO_BRANDING.meses[mes];
-  const esperados = ['Accounts Director','SR Branding Coordinator','Branding Coordinator','SR Media Planner','JR Media Planner','SR Branding Analyst','JR Branding Analyst','Branding Assistant'];
-  if (esperados.some(p => !Number.isInteger(recursos[p]) || recursos[p] < 0)) {
-    ERRORES_COSTOS_BIG7.add('Bagó: dotación inválida de ' + mes); return null;
-  }
-  return recursos;
-}
+function recursosCosteoBig7(cliente,mes){return registroServicio(cliente,'Branding',mes)?.recursos||null;}
 function fmtPctBig7(v) { return Number.isFinite(v) ? v.toFixed(1) + '%' : '—'; }
 function clientesComercialesPeriodoBig7(meses) {
   const original = MESES_CC_SELECCIONADOS.slice();
@@ -3294,20 +3176,9 @@ function getCostoConOH(costoBase, esPerf) {
   return costoBase * (1 + oh);
 }
 
-function calcCostoEquipoCliente(cliente, mes) {
-  if (mes === 'Total') {
-    const meses = MESES_RENT_SELECCIONADOS.length ? MESES_RENT_SELECCIONADOS : _mesesPorDefecto();
-    return meses.reduce((a,m) => a + calcCostoEquipoCliente(cliente,m), 0);
-  }
-  if (!COSTOS_BIG7_LEIDOS) { ERRORES_COSTOS_BIG7.add('No se completó la lectura de salarios de Big 7'); return NaN; }
-  const puestos = recursosCosteoBig7(cliente, mes);
-  if (!puestos) return NaN;
-  let total = 0;
-  for (const [p, cantidad] of Object.entries(puestos)) {
-    if (!Number.isFinite(cantidad) || cantidad < 0) { ERRORES_COSTOS_BIG7.add(cliente + ': recurso inválido ' + p + ' / ' + mes); return NaN; }
-    if (cantidad > 0) total += getCostoPuesto(p, mes) * cantidad;
-  }
-  return total / 1000;
+function calcCostoEquipoCliente(cliente,mes){
+  const meses=mes==='Total'?(MESES_RENT_SELECCIONADOS.length?MESES_RENT_SELECCIONADOS:_mesesPorDefecto()):[mes];
+  return meses.reduce((a,m)=>a+costoServicio(cliente,'Branding',m),0)/1000;
 }
 let MESES_RENT_SELECCIONADOS = []; // independiente de MESES_CC_SELECCIONADOS — se inicializa en initMesesRent()
 
@@ -3353,25 +3224,13 @@ function _cmbInvSobreMeses(nombre, meses) {
   return { inv: inv / 1000, cmb: cmb / 1000 };
 }
 
-function calcRentabilidad() {
-  const meses = MESES_RENT_SELECCIONADOS.length ? MESES_RENT_SELECCIONADOS : _mesesPorDefecto();
-  ERRORES_COSTOS_BIG7 = new Set();
-  const filas = CLIENTES_COMERCIAL.map(nombre => {
-    let totalCosto = 0, totalFte = 0;
-    meses.forEach(m => {
-      totalCosto += calcCostoEquipoCliente(nombre, m);
-      const puestos = recursosCosteoBig7(nombre, m) || {};
-      totalFte += Object.values(puestos).reduce((a,b) => a+b, 0);
-    });
-    const { inv, cmb } = (CONTROL_RAW && Object.keys(CONTROL_RAW).length)
-      ? _cmbInvSobreMeses(nombre, meses)
-      : { inv: getInvEquipoCliente(nombre), cmb: getCmbEquipoCliente(nombre) }; // fallback si todavía no llegó el Sheet nuevo
-    const cm    = cmb - totalCosto;
-    const cmPct = inv > 0 ? (cm / inv) * 100 : 0;
-    return { nombre, cmb, costoEq: totalCosto, cm, cmPct: Number.isFinite(totalCosto) ? cmPct : NaN, fte: totalFte, inv };
+function calcRentabilidad(){
+  const meses=MESES_RENT_SELECCIONADOS.length?MESES_RENT_SELECCIONADOS:_mesesPorDefecto();
+  avisoAreaServicios('Branding',meses);
+  return Object.keys(DIRECTORES).map(nombre=>{
+    const a=agregarServicioPeriodo(nombre,'Branding',meses),cmb=a.completo?a.contribucion/1000:NaN,costoEq=a.costo/1000,inv=a.inversion/1000,cm=cmb-costoEq;
+    return {nombre,cmb,costoEq,cm,cmPct:Number.isFinite(cm)&&inv>0?cm/inv*100:NaN,inv,fte:a.fte,pendientes:a.pendientes};
   });
-  mostrarAvisoCostosBig7([...ERRORES_COSTOS_BIG7]);
-  return filas;
 }
 
 function getCmbEquipoCliente(nombre) {
@@ -3416,7 +3275,7 @@ function renderKPIsRent(rows) {
   const tCM  = tCmb - tCosto;
   const tPct = Number.isFinite(tCosto) ? (tInv>0 ? (tCM/tInv)*100 : 0) : NaN;
   document.getElementById('kpisRent').innerHTML = `
-    <div class="kpi"><div class="kpi-label">CMB Total</div><div class="kpi-value" style="font-size:26px">${fmtM(tCmb/1000)}</div><div class="kpi-sub">CMB del período (desde Control Comercial)</div><div class="kpi-accent" style="background:#4488ff"></div></div>
+    <div class="kpi"><div class="kpi-label">CMB Total</div><div class="kpi-value" style="font-size:26px">${fmtM(tCmb/1000)}</div><div class="kpi-sub">Contribución exclusiva de Branding</div><div class="kpi-accent" style="background:#4488ff"></div></div>
     <div class="kpi"><div class="kpi-label">Costo Equipo Total</div><div class="kpi-value" style="font-size:26px">${fmtM(tCosto/1000)}</div><div class="kpi-sub">Bagó: dotación al 100% · resto: FTE real${ohActivoEquipo?' (con OH)':''}</div><div class="kpi-accent" style="background:var(--yellow)"></div></div>
     <div class="kpi"><div class="kpi-label">CMO Total</div><div class="kpi-value" style="font-size:26px;color:${tCM>=0?'#00c853':'#ff4455'}">${fmtM(tCM/1000)}</div><div class="kpi-sub">CMB − Costo Equipo</div><div class="kpi-accent" style="background:var(--green)"></div></div>
     <div class="kpi"><div class="kpi-label">CMO % Promedio</div><div class="kpi-value" style="font-size:26px;color:${tPct>35?'#00c853':tPct>=30?'#f5c400':'#ff4455'}">${fmtPctBig7(tPct)}</div><div class="kpi-sub">CMO $ / Inv. Período</div><div class="kpi-accent" style="background:var(--purple)"></div></div>`;
@@ -3482,7 +3341,7 @@ function renderChart(rows) {
 function renderClienteSelector() {
   const cont = document.getElementById('clienteSelector');
   if (!cont) return;
-  cont.innerHTML = CLIENTES_COMERCIAL.map(nombre => {
+  cont.innerHTML = Object.keys(DIRECTORES).map(nombre => {
     const d=DIRECTORES[nombre]||{}, isActive=nombre===clienteDetalleActivo;
     return `<button class="cli-btn${isActive?' active':''}" style="${isActive?'background:'+d.color+';border-color:'+d.color+';color:white':''}" onclick="selectCliente('${nombre}',this,'${d.color||'#606060'}')">${nombre}</button>`;
   }).join('');
@@ -3508,34 +3367,8 @@ function setMesDetalleActivo(mes, btn) {
   actualizarBannerVigencia();
   renderDetalle(clienteDetalleActivo);
 }
-function renderDetalle(cliente) {
-  renderMesSelectorDetalle(); actualizarBannerVigencia();
-  const mes = MES_ACTIVO;
-  const meses = mes === 'Total' ? (MESES_RENT_SELECCIONADOS.length ? MESES_RENT_SELECCIONADOS : _mesesPorDefecto()) : [mes];
-  const puestos = Object.keys(TABLA_COSTOS), cantidades = {}, parciales = {};
-  let invalido = false;
-  for (const m of meses) {
-    const recursos = recursosCosteoBig7(cliente,m);
-    if (!recursos || !COSTOS_BIG7_LEIDOS) { invalido = true; continue; }
-    for (const [p,cantidad] of Object.entries(recursos)) {
-      cantidades[p] = (cantidades[p] || 0) + cantidad;
-      if (cantidad > 0) parciales[p] = (parciales[p] || 0) + getCostoPuesto(p,m) * cantidad;
-    }
-  }
-  const costoBase = meses.reduce((a,m) => a + calcCostoEquipoCliente(cliente,m),0) / 1000;
-  mostrarAvisoCostosBig7([...ERRORES_COSTOS_BIG7]);
-  if (invalido || !Number.isFinite(costoBase)) {
-    document.getElementById('tbodyDetalle').innerHTML = '<tr><td colspan="5">Costo pendiente: completar dotación y salarios del período.</td></tr>'; return;
-  }
-  const factor = ohActivoEquipo ? 1 + OH_EQUIPO : 1, total = costoBase * factor;
-  const filas = puestos.map(p => {
-    const q = cantidades[p] || 0, costo = (parciales[p] || 0) / 1000000 * factor;
-    const celda = cliente === 'Bagó' ? q + (mes === 'Total' ? ' personas-mes' : ' personas · 100%')
-      : mes === 'Total' ? (q*100).toFixed(2) + '%' : `<input type="number" class="fte-inline-input" value="${q ? (q*100).toFixed(2) : ''}" min="0" step="0.01" onchange="saveFTE('${cliente}','${mes}','${p}',this.value)">`;
-    const unit = mes === 'Total' ? 'Según vigencia mensual' : fmtCosto(getCostoPuesto(p,mes));
-    return `<tr><td>${p}</td><td class="num">${celda}</td><td class="num">${unit}</td><td class="num">${fmtM(costo)}</td><td class="num">${total > 0 ? (costo/total*100).toFixed(1) : '0.0'}%</td></tr>`;
-  }).join('');
-  document.getElementById('tbodyDetalle').innerHTML = filas + `<tr class="total-row"><td colspan="3">TOTAL · ${cliente} · ${mes}${ohActivoEquipo ? ' · Con OH' : ''}</td><td class="num">${fmtM(total)}</td><td>100%</td></tr>`;
+function renderDetalle(cliente){
+  renderMesSelectorDetalle();actualizarBannerVigencia();detalleServicioAuditado(cliente,'Branding',MES_ACTIVO,'tbodyDetalle',MESES_RENT_SELECCIONADOS.length?MESES_RENT_SELECCIONADOS:_mesesPorDefecto(),ohActivoEquipo);
 }
 function saveFTE(cliente, mes, puesto, valor) {
   const vPct=parseFloat(valor);
@@ -3979,6 +3812,116 @@ window.addEventListener('pageshow', event => { if (event.persisted) actualizarDa
     card.setAttribute('aria-label', 'Tabla con desplazamiento horizontal');
   });
 })();
+
+// Motor auditado: pesos en origen; millones solo para presentación.
+let SERVICIOS_2026=null;
+let PROYECTAR_DICIEMBRE=true;
+let MESES_SERVICIOS=Array.from({length:12},(_,i)=>i+1);
+let FILTRO_SERVICIO='Todos',FILTRO_BLOQUE='Todos',OH_SERVICIOS=false;
+const nombreServicio={branding:'Branding',perf:'Performance',social:'Social'};
+function registroServicio(cliente,area,mes){
+  if(!SERVICIOS_2026?.ok)return null;
+  const n=typeof mes==='number'?mes:MES_NUM[mes];
+  const rows=n===12&&PROYECTAR_DICIEMBRE?SERVICIOS_2026.proyectados:SERVICIOS_2026.reales;
+  return rows.find(r=>r.cliente===cliente&&r.servicio===area&&r.mes===n)||{cliente,servicio:area,mes:n,contribucion:0,ingresos:0,inversion:0,costo:0,costoConocido:0,recursos:{},fte:0,horas:0,completo:true,pendientes:[]};
+}
+function costoServicio(cliente,area,mes){
+  const r=registroServicio(cliente,area,mes);
+  return !r||r.costo===null?NaN:r.costo;
+}
+function cargarServicios2026(json){
+  SERVICIOS_2026=json.servicios_2026||null;
+  const notice=document.getElementById('avisoServiciosGlobal');
+  if(!SERVICIOS_2026?.ok){notice.textContent='Rentabilidad por servicio sin validar: '+(SERVICIOS_2026?.errores||['Falta actualizar el endpoint']).join(' · ');notice.style.color='#ff8a95';return;}
+  notice.textContent='Rentabilidad separada por servicio · Diciembre proyectado con dedicación y salarios de noviembre. Violetta: fee pendiente. Consultá los pendientes en «Por servicio». Control Comercial conserva los importes comerciales cargados.';
+  notice.style.color='#ddd';
+  // Amplía el alcance de las áreas solo cuando existen dedicación o ingresos.
+  for(const r of SERVICIOS_2026.reales){
+    const target=r.servicio==='Performance'?DIRECTORES_PERF:r.servicio==='Social'?DIRECTORES_SOCIAL:null;
+    if(target&&(r.horas||r.contribucion)&&!target[r.cliente])target[r.cliente]={color:DIRECTORES[r.cliente]?.color||'#888'};
+  }
+  aplicarRecursosServicios();renderServicios();
+  for(const id of ['ingresosEditablePerf','diferencialPerfInput','ingresosEditableSocial']){const el=document.getElementById(id);if(el)el.readOnly=true;}
+}
+function aplicarRecursosServicios(){
+  if(!SERVICIOS_2026?.ok)return;
+  for(const [area,target,fees] of [['Branding',CLIENTES_FTE,null],['Performance',CLIENTES_FTE_PERF,INGRESOS_PERF],['Social',CLIENTES_FTE_SOCIAL,INGRESOS_SOCIAL]]){
+    const clientes=[...new Set(SERVICIOS_2026.reales.filter(r=>r.servicio===area).map(r=>r.cliente))];
+    for(const c of clientes){target[c]??={};if(fees)fees[c]??={};for(const m of MESES_COMERCIAL){const r=registroServicio(c,area,m),real=SERVICIOS_2026.reales.find(f=>f.cliente===c&&f.servicio===area&&f.mes===MES_NUM[m]);target[c][m]={...(real?.recursos||{})};if(fees)fees[c][m]=r?.contribucion/1e6||0;}}
+  }
+}
+function agregarServicioPeriodo(cliente,area,meses){
+  const registros=meses.map(m=>registroServicio(cliente,area,m));
+  const faltan=registros.some(r=>!r),pendientes=[...new Set(registros.flatMap(r=>r?.pendientes||[]))];
+  if(area==='Performance'&&['Yamaha O.P.','Parts Vu'].includes(cliente)&&meses.some(m=>(registroServicio('Central Assets · sin marca','Performance',m)?.horas||0)>0))pendientes.push('Falta distribuir las horas de Central Assets sin marca entre YOP / Parts Vu');
+  const costo=registros.reduce((a,r)=>a+(r&&r.costo!==null?r.costo:NaN),0);
+  const contribucion=registros.reduce((a,r)=>a+(r?.contribucion||0),0);
+  return {registros,costo,contribucion,ingresos:registros.reduce((a,r)=>a+(r?.ingresos||0),0),inversion:registros.reduce((a,r)=>a+(r?.inversion||0),0),fte:registros.reduce((a,r)=>a+(r?.fte||0),0),pendientes,completo:!faltan&&!pendientes.length};
+}
+function rentabilidadAreaAuditada(area,clientes,meses){
+  return clientes.map(nombre=>{
+    const a=agregarServicioPeriodo(nombre,area,meses),ingresos=a.pendientes.some(p=>p.startsWith('Fee '))?NaN:a.contribucion/1e6;
+    const costoEq=a.pendientes.some(p=>p.includes('Central Assets'))?NaN:a.costo/1e6,cm=ingresos-costoEq;
+    return {nombre,ingresos,costoEq,cm:a.completo?cm:NaN,cmPct:a.completo&&Number.isFinite(cm)&&ingresos>0?cm/ingresos*100:NaN,fte:a.fte,pendientes:a.pendientes};
+  });
+}
+function avisoAreaServicios(area,meses){
+  const parent=document.getElementById(area==='Branding'?'page-rentabilidad':area==='Performance'?'page-performance':'page-social');
+  let el=parent.querySelector('.aviso-servicio');if(!el){el=document.createElement('div');el.className='aviso-servicio';el.style.cssText='padding:12px;margin:10px 0;border:1px solid #555;border-radius:6px;font-size:12px';parent.prepend(el);}
+  if(!SERVICIOS_2026?.ok){el.textContent='No hay datos auditados disponibles. No usar costos ni CMO hasta completar la actualización.';return;}
+  const clientes=area==='Branding'?Object.keys(DIRECTORES):area==='Performance'?clientesPerfVisibles():Object.keys(DIRECTORES_SOCIAL).filter(c=>INCLUIR_IGNIS_SOCIAL||c!=='Ignis M&C');
+  const pendientes=clientes.flatMap(c=>agregarServicioPeriodo(c,area,meses).pendientes.map(p=>c+': '+p));
+  el.textContent=(meses.includes('Diciembre')?(PROYECTAR_DICIEMBRE?'Diciembre proyectado: dedicación de noviembre × salarios de noviembre. ':'Diciembre real parcial; no representa el mes completo. '):'')+
+    'Ingresos y costos exclusivos de '+area+'. '+(pendientes.length?'Pendientes: '+[...new Set(pendientes)].join(' · ')+'. CMO afectado pendiente.':'Sin pendientes en los meses seleccionados.');
+}
+function bloqueServicio(r){if(r.servicio==='Performance')return 'Perfo';const d=DIRECTORES[r.cliente]?.dir;return d==='dani'?'Dani':d==='jp'?'JP':r.cliente==='Bagó'?'Bagó':'Otros';}
+function resumenServicios(){
+  if(!SERVICIOS_2026?.ok)return [];
+  const input=[...SERVICIOS_2026.reales.filter(r=>r.mes!==12||!PROYECTAR_DICIEMBRE),...(PROYECTAR_DICIEMBRE?SERVICIOS_2026.proyectados:[])].filter(r=>MESES_SERVICIOS.includes(r.mes));
+  const grupos={};
+  for(const r of input){
+    if(FILTRO_SERVICIO!=='Todos'&&r.servicio!==FILTRO_SERVICIO||FILTRO_BLOQUE!=='Todos'&&bloqueServicio(r)!==FILTRO_BLOQUE)continue;
+    const k=r.cliente+'|'+r.servicio;grupos[k]??={cliente:r.cliente,servicio:r.servicio,bloque:bloqueServicio(r),ingresos:0,contribucion:0,costo:0,costoConocido:0,horas:0,pendientes:[],oh:r.oh};
+    const f=grupos[k];f.ingresos+=r.ingresos;f.contribucion+=r.contribucion;f.costo+=r.costo===null?NaN:r.costo;f.costoConocido+=r.costoConocido;f.horas+=r.horas;
+    f.pendientes.push(...r.pendientes.map(p=>MESES_COMERCIAL[r.mes-1]+': '+p));
+  }
+  return Object.values(grupos).filter(r=>r.ingresos||r.contribucion||r.costoConocido||r.horas||r.pendientes.length).sort((a,b)=>a.bloque.localeCompare(b.bloque)||a.cliente.localeCompare(b.cliente)||a.servicio.localeCompare(b.servicio)).map(r=>{
+    if(r.servicio==='Performance'&&['Yamaha O.P.','Parts Vu'].includes(r.cliente)&&MESES_SERVICIOS.some(m=>(registroServicio('Central Assets · sin marca','Performance',m)?.horas||0)>0))r.pendientes.push('Asignación pendiente de las horas de Central Assets sin marca; costo individual aún provisional');
+    r.pendientes=[...new Set(r.pendientes)];r.costoVisible=r.costo*(OH_SERVICIOS?1+r.oh:1);r.cmo=r.pendientes.length?NaN:r.contribucion-r.costoVisible;r.pct=Number.isFinite(r.cmo)&&r.ingresos>0?r.cmo/r.ingresos*100:NaN;return r;
+  });
+}
+function escServicio(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dineroServicio(n){return Number.isFinite(n)?fmtM(n/1e6):'Pendiente';}
+function porcentajeServicio(n){return Number.isFinite(n)?n.toFixed(1)+'%':'—';}
+function toggleMesServicio(m){const i=MESES_SERVICIOS.indexOf(m);if(i<0)MESES_SERVICIOS.push(m);else if(MESES_SERVICIOS.length>1)MESES_SERVICIOS.splice(i,1);renderServicios();}
+function cambiarProyeccionServicios(){PROYECTAR_DICIEMBRE=!PROYECTAR_DICIEMBRE;aplicarRecursosServicios();renderServicios();if(window._rentDataReady){renderRentabilidadCompleto();renderPerfCompleto();renderSocialCompleto();}}
+function renderServicios(){
+  const el=document.getElementById('contenidoServicios');if(!el)return;
+  if(!SERVICIOS_2026?.ok){el.textContent='Esperando la lectura auditada de los servicios…';return;}
+  const rows=resumenServicios();
+  document.getElementById('periodoServicios').textContent='Meses de esta vista: '+[...MESES_SERVICIOS].sort((a,b)=>a-b).map(m=>MESES_COMERCIAL[m-1]).join(', ')+' 2026'+(MESES_SERVICIOS.includes(12)?(PROYECTAR_DICIEMBRE?' · Diciembre proyectado':' · Diciembre real parcial'):'');
+  document.getElementById('mesesServicios').innerHTML=MESES_COMERCIAL.map((m,i)=>`<button class="rent-tab${MESES_SERVICIOS.includes(i+1)?' active':''}" onclick="toggleMesServicio(${i+1})">${m.slice(0,3)}</button>`).join('');
+  document.getElementById('btnProyeccionServicio').textContent=PROYECTAR_DICIEMBRE?'Diciembre: proyección aprobada':'Diciembre: real parcial';
+  document.getElementById('btnOHServicios').textContent=OH_SERVICIOS?'✓ Con OH':'Con OH';
+  const totalIng=rows.reduce((a,r)=>a+r.ingresos,0),totalCmb=rows.reduce((a,r)=>a+r.contribucion,0),totalCosto=rows.reduce((a,r)=>a+r.costoVisible,0),totalCM=rows.reduce((a,r)=>a+r.cmo,0);
+  let tabla='<div class="table-wrap" style="overflow-x:auto"><table><thead><tr><th>Bloque</th><th>Cliente</th><th>Servicio</th><th>Ingresos</th><th>Contribución / CMB</th><th>Costo equipo</th><th>CMO</th><th>CMO / ingresos</th><th>Estado</th></tr></thead><tbody>';
+  tabla+=rows.map(r=>`<tr><td>${escServicio(r.bloque)}</td><td>${escServicio(r.cliente)}</td><td>${escServicio(r.servicio)}</td><td class="num">${dineroServicio(r.ingresos)}</td><td class="num">${dineroServicio(r.contribucion)}</td><td class="num">${dineroServicio(r.costoVisible)}</td><td class="num" style="color:${r.cmo>=0?'#00c853':'#ff8a95'}">${dineroServicio(r.cmo)}</td><td class="num">${porcentajeServicio(r.pct)}</td><td>${r.pendientes.length?'<details><summary>Pendiente ('+r.pendientes.length+')</summary>'+r.pendientes.map(p=>escServicio(p)).join('<br>')+'</details>':'Conciliado'}</td></tr>`).join('');
+  tabla+=`<tr class="total-row"><td colspan="3">TOTAL DEL ALCANCE FILTRADO</td><td>${dineroServicio(totalIng)}</td><td>${dineroServicio(totalCmb)}</td><td>${dineroServicio(totalCosto)}</td><td>${dineroServicio(totalCM)}</td><td>${porcentajeServicio(Number.isFinite(totalCM)&&totalIng>0?totalCM/totalIng*100:NaN)}</td><td>${rows.some(r=>r.pendientes.length)?'Con pendientes':'Conciliado'}</td></tr></tbody></table></div>`;
+  el.innerHTML=tabla+'<p style="font-size:12px;color:var(--text-muted);margin-top:14px">Importes en millones de pesos. CMO = contribución − costo de equipo. Con OH: Branding +123%; otros servicios +68%. Porcentajes sobre ingresos del servicio. Los totales con datos pendientes no se presentan como definitivos. Ingreso cero significa que no se identificó un ingreso separado para ese servicio; no se repartió el ingreso de Branding. «Sin asignar» reúne horas que requieren clasificación y salario; no se distribuyen automáticamente. Central Assets sin marca permanece separado de YOP y Parts Vu. El total de esta vista incluye fees complementarios que aún no están en la tabla comercial y no equivale al Total Agencia.</p>';
+}
+function detalleServicioAuditado(cliente,area,mes,tbodyId,seleccionados,oh){
+  const meses=mes==='Total'?seleccionados:[mes],a=agregarServicioPeriodo(cliente,area,meses),tabla=area==='Branding'?TABLA_COSTOS:area==='Performance'?TABLA_COSTOS_PERF:TABLA_COSTOS_SOCIAL;
+  const puestos=[...new Set(a.registros.flatMap(r=>Object.keys(r?.recursos||{})))];
+  const factor=oh?1+(area==='Branding'?OH_EQUIPO:OH_PERF):1;
+  const html=puestos.map(p=>{
+    let q=0,costo=0;
+    for(let i=0;i<meses.length;i++){const cantidad=a.registros[i]?.recursos?.[p]||0;q+=cantidad;if(cantidad){const col=columnaCostoVigente(tabla,meses[i]),sal=tabla[p]?.[col];costo+=Number.isFinite(sal)&&sal>0?sal*cantidad:NaN;}}
+    return `<tr><td>${escServicio(p)}</td><td class="num">${area==='Branding'&&cliente==='Bagó'?q+' personas-mes':(q*100).toFixed(2)+'%'}</td><td class="num">${mes==='Total'?'Vigencia de cada mes':fmtCosto(tabla[p]?.[columnaCostoVigente(tabla,mes)])}</td><td class="num">${dineroServicio(costo*factor)}</td><td class="num">${porcentajeServicio(Number.isFinite(a.costo)&&a.costo>0?costo/a.costo*100:NaN)}</td></tr>`;
+  }).join('');
+  document.getElementById(tbodyId).innerHTML=html+`<tr class="total-row"><td colspan="3">TOTAL · ${escServicio(cliente)} · ${mes}${oh?' · Con OH':''}</td><td>${dineroServicio(a.costo*factor)}</td><td>${Number.isFinite(a.costo)?'100%':'Pendiente'}</td></tr>`+(a.pendientes.length?`<tr><td colspan="5">${a.pendientes.map(escServicio).join(' · ')}</td></tr>`:'');
+  for(const id of area==='Performance'?['ingresosEditablePerf','diferencialPerfInput']:area==='Social'?['ingresosEditableSocial']:[]){const el=document.getElementById(id);if(el){el.readOnly=true;el.title='Los importes se toman del origen por servicio';if(!id.includes('diferencial'))el.value=Number.isFinite(a.contribucion)?a.contribucion/1e6:'';}}
+}
+
 </script>
 </body>
 </html>
