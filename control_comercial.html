@@ -432,6 +432,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
         Período: <span id="periodoLabel">Cargando...</span>
       </div>
       <span id="estadoActualizacionDatos" role="status" style="font-size:10px;color:var(--text-muted)">Actualizando datos…</span>
+      <button class="slack-btn" id="btnProyeccion" type="button" aria-pressed="false" aria-describedby="avisoServiciosGlobal" onclick="cambiarProyeccionServicios()" disabled>Proyección</button>
       <button class="slack-btn" onclick="enviarAlertas()">Enviar alertas Slack</button>
       <button class="slack-btn" disabled title="Usar el desglose Por servicio; hay datos pendientes de confirmar" onclick="enviarResumenEjecutivo()" style="background:linear-gradient(135deg,#e8001c,#c20018);color:#fff;border-color:#e8001c">Resumen Ejecutivo</button>
     </div>
@@ -447,7 +448,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
   </div>
 
 
-  <div id="avisoServiciosGlobal" role="status" style="padding:12px;margin:12px 0;border:1px solid #555;border-radius:6px;font-size:12px">Actualizando rentabilidad por servicio…</div>
+  <div id="avisoServiciosGlobal" role="status" style="padding:12px;margin:12px 0;border:1px solid #555;border-radius:6px;font-size:12px">DATOS REALES · Actualizando rentabilidad por servicio…</div>
   <div class="page" id="page-servicios">
     <h2 style="margin:16px 0">Rentabilidad por cliente y servicio · 2026</h2>
     <p id="periodoServicios" style="color:var(--text-muted);font-size:12px">Ingresos y costos separados para decidir por servicio.</p>
@@ -455,7 +456,6 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:center">
       <label>Bloque <select aria-label="Filtrar bloque de servicios" onchange="FILTRO_BLOQUE=this.value;renderServicios()"><option>Todos</option><option>Perfo</option><option>Dani</option><option>JP</option><option>Bagó</option><option>Otros</option></select></label>
       <label>Servicio <select aria-label="Filtrar servicio" onchange="FILTRO_SERVICIO=this.value;renderServicios()"><option>Todos</option><option>Branding</option><option>Performance</option><option>Social</option><option>Creative</option><option>Consumer</option><option>Data Hub</option><option>Sin asignar</option></select></label>
-      <button class="dir-btn" id="btnProyeccionServicio" onclick="cambiarProyeccionServicios()">Diciembre: proyección aprobada</button>
       <button class="dir-btn" id="btnOHServicios" onclick="OH_SERVICIOS=!OH_SERVICIOS;renderServicios()">Con OH</button>
     </div>
     <div id="contenidoServicios">Esperando datos auditados…</div>
@@ -2726,6 +2726,7 @@ async function loadData({background = false} = {}) {
     if (json.fees_social_auto) INGRESOS_SOCIAL = json.fees_social_auto;
     verificarIntegridadFees(json);
     cargarServicios2026(json);
+    actualizarDetallesServicios();
     if (json.fte_vendido_perf_auto)   FTE_VENDIDO_PERF   = json.fte_vendido_perf_auto;
     if (json.fte_vendido_social_auto) FTE_VENDIDO_SOCIAL = json.fte_vendido_social_auto;
 
@@ -3228,7 +3229,7 @@ function calcRentabilidad(){
   const meses=MESES_RENT_SELECCIONADOS.length?MESES_RENT_SELECCIONADOS:_mesesPorDefecto();
   avisoAreaServicios('Branding',meses);
   return Object.keys(DIRECTORES).map(nombre=>{
-    const a=agregarServicioPeriodo(nombre,'Branding',meses),cmb=a.completo?a.contribucion/1000:NaN,costoEq=a.costo/1000,inv=a.inversion/1000,cm=cmb-costoEq;
+    const a=agregarServicioPeriodo(nombre,'Branding',meses),cmb=a.pendientes.some(p=>p.startsWith('Fee '))?NaN:a.contribucion/1000,costoEq=a.costo/1000,inv=a.inversion/1000,cm=cmb-costoEq;
     return {nombre,cmb,costoEq,cm,cmPct:Number.isFinite(cm)&&inv>0?cm/inv*100:NaN,inv,fte:a.fte,pendientes:a.pendientes};
   });
 }
@@ -3815,7 +3816,8 @@ window.addEventListener('pageshow', event => { if (event.persisted) actualizarDa
 
 // Motor auditado: pesos en origen; millones solo para presentación.
 let SERVICIOS_2026=null;
-let PROYECTAR_DICIEMBRE=true;
+// Siempre se abre en datos reales. El escenario no se persiste.
+let PROYECTAR_DICIEMBRE=false;
 let MESES_SERVICIOS=Array.from({length:12},(_,i)=>i+1);
 let FILTRO_SERVICIO='Todos',FILTRO_BLOQUE='Todos',OH_SERVICIOS=false;
 const nombreServicio={branding:'Branding',perf:'Performance',social:'Social'};
@@ -3831,10 +3833,8 @@ function costoServicio(cliente,area,mes){
 }
 function cargarServicios2026(json){
   SERVICIOS_2026=json.servicios_2026||null;
-  const notice=document.getElementById('avisoServiciosGlobal');
-  if(!SERVICIOS_2026?.ok){notice.textContent='Rentabilidad por servicio sin validar: '+(SERVICIOS_2026?.errores||['Falta actualizar el endpoint']).join(' · ');notice.style.color='#ff8a95';return;}
-  notice.textContent='Rentabilidad separada por servicio · Diciembre proyectado con dedicación y salarios de noviembre. Violetta: fee pendiente. Consultá los pendientes en «Por servicio». Control Comercial conserva los importes comerciales cargados.';
-  notice.style.color='#ddd';
+  actualizarModoProyeccion();
+  if(!SERVICIOS_2026?.ok)return;
   // Amplía el alcance de las áreas solo cuando existen dedicación o ingresos.
   for(const r of SERVICIOS_2026.reales){
     const target=r.servicio==='Performance'?DIRECTORES_PERF:r.servicio==='Social'?DIRECTORES_SOCIAL:null;
@@ -3871,7 +3871,7 @@ function avisoAreaServicios(area,meses){
   if(!SERVICIOS_2026?.ok){el.textContent='No hay datos auditados disponibles. No usar costos ni CMO hasta completar la actualización.';return;}
   const clientes=area==='Branding'?Object.keys(DIRECTORES):area==='Performance'?clientesPerfVisibles():Object.keys(DIRECTORES_SOCIAL).filter(c=>INCLUIR_IGNIS_SOCIAL||c!=='Ignis M&C');
   const pendientes=clientes.flatMap(c=>agregarServicioPeriodo(c,area,meses).pendientes.map(p=>c+': '+p));
-  el.textContent=(meses.includes('Diciembre')?(PROYECTAR_DICIEMBRE?'Diciembre proyectado: dedicación de noviembre × salarios de noviembre. ':'Diciembre real parcial; no representa el mes completo. '):'')+
+  el.textContent=(meses.includes('Diciembre')?(PROYECTAR_DICIEMBRE?'Diciembre proyectado: dedicación de noviembre × salarios de noviembre. ':'Diciembre real: se muestran las cargas recibidas y los pendientes. '):'')+
     'Ingresos y costos exclusivos de '+area+'. '+(pendientes.length?'Pendientes: '+[...new Set(pendientes)].join(' · ')+'. CMO afectado pendiente.':'Sin pendientes en los meses seleccionados.');
 }
 function bloqueServicio(r){if(r.servicio==='Performance')return 'Perfo';const d=DIRECTORES[r.cliente]?.dir;return d==='dani'?'Dani':d==='jp'?'JP':r.cliente==='Bagó'?'Bagó':'Otros';}
@@ -3894,14 +3894,35 @@ function escServicio(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;'
 function dineroServicio(n){return Number.isFinite(n)?fmtM(n/1e6):'Pendiente';}
 function porcentajeServicio(n){return Number.isFinite(n)?n.toFixed(1)+'%':'—';}
 function toggleMesServicio(m){const i=MESES_SERVICIOS.indexOf(m);if(i<0)MESES_SERVICIOS.push(m);else if(MESES_SERVICIOS.length>1)MESES_SERVICIOS.splice(i,1);renderServicios();}
-function cambiarProyeccionServicios(){PROYECTAR_DICIEMBRE=!PROYECTAR_DICIEMBRE;aplicarRecursosServicios();renderServicios();if(window._rentDataReady){renderRentabilidadCompleto();renderPerfCompleto();renderSocialCompleto();}}
+function actualizarModoProyeccion(){
+  const button=document.getElementById('btnProyeccion'),notice=document.getElementById('avisoServiciosGlobal');
+  const listo=!!SERVICIOS_2026?.ok;
+  if(button){button.disabled=!listo;button.setAttribute('aria-pressed',String(PROYECTAR_DICIEMBRE));button.style.background=PROYECTAR_DICIEMBRE?'#7b541b':'';button.style.borderColor=PROYECTAR_DICIEMBRE?'#f5c400':'';button.style.color=PROYECTAR_DICIEMBRE?'#fff':'';}
+  if(!notice)return;
+  notice.dataset.modo=PROYECTAR_DICIEMBRE?'proyeccion':'real';
+  if(!listo){notice.textContent='Rentabilidad por servicio sin validar: '+(SERVICIOS_2026?.errores||['Esperando datos actualizados']).join(' · ');notice.style.color='#ff8a95';return;}
+  notice.style.color=PROYECTAR_DICIEMBRE?'#ffe29b':'#ddd';
+  notice.textContent=PROYECTAR_DICIEMBRE
+    ? 'PROYECCIÓN ACTIVADA · Rentabilidad de diciembre estimada con dedicación y salarios de noviembre; fees TH Marine, YOP y Parts Vu según noviembre cuando diciembre está vacío o cero. Los datos reales siguen actualizándose. Control Comercial conserva los importes comerciales reales. Apagá Proyección para volver a las cargas reales.'
+    : 'DATOS REALES · Actualización automática desde el Sheet. Diciembre usa las cargas reales, sin reemplazarlas por proyecciones. Los datos faltantes se muestran como pendientes. Se conservan las correcciones de salarios, cálculos y separación de servicios.';
+}
+function cambiarProyeccionServicios(){
+  if(!SERVICIOS_2026?.ok)return;
+  PROYECTAR_DICIEMBRE=!PROYECTAR_DICIEMBRE;
+  actualizarModoProyeccion();aplicarRecursosServicios();renderServicios();
+  if(window._rentDataReady){renderRentabilidadCompleto();renderPerfCompleto();renderSocialCompleto();actualizarDetallesServicios();}
+}
+function actualizarDetallesServicios(){
+  const detalles=[['rent-detalle',()=>renderDetalle(clienteDetalleActivo)],['perf-detalle',()=>renderDetallePerf(clienteDetalleActivoPerf)],['social-detalle',()=>renderDetalleSocial(clienteDetalleActivoSocial)]];
+  for(const [id,render] of detalles){const el=document.getElementById(id);if(el&&el.style.display!=='none')render();}
+}
 function renderServicios(){
   const el=document.getElementById('contenidoServicios');if(!el)return;
   if(!SERVICIOS_2026?.ok){el.textContent='Esperando la lectura auditada de los servicios…';return;}
   const rows=resumenServicios();
-  document.getElementById('periodoServicios').textContent='Meses de esta vista: '+[...MESES_SERVICIOS].sort((a,b)=>a-b).map(m=>MESES_COMERCIAL[m-1]).join(', ')+' 2026'+(MESES_SERVICIOS.includes(12)?(PROYECTAR_DICIEMBRE?' · Diciembre proyectado':' · Diciembre real parcial'):'');
+  document.getElementById('periodoServicios').textContent='Meses de esta vista: '+[...MESES_SERVICIOS].sort((a,b)=>a-b).map(m=>MESES_COMERCIAL[m-1]).join(', ')+' 2026'+(MESES_SERVICIOS.includes(12)?(PROYECTAR_DICIEMBRE?' · Diciembre proyectado':' · Diciembre real cargado'):'');
   document.getElementById('mesesServicios').innerHTML=MESES_COMERCIAL.map((m,i)=>`<button class="rent-tab${MESES_SERVICIOS.includes(i+1)?' active':''}" onclick="toggleMesServicio(${i+1})">${m.slice(0,3)}</button>`).join('');
-  document.getElementById('btnProyeccionServicio').textContent=PROYECTAR_DICIEMBRE?'Diciembre: proyección aprobada':'Diciembre: real parcial';
+  actualizarModoProyeccion();
   document.getElementById('btnOHServicios').textContent=OH_SERVICIOS?'✓ Con OH':'Con OH';
   const totalIng=rows.reduce((a,r)=>a+r.ingresos,0),totalCmb=rows.reduce((a,r)=>a+r.contribucion,0),totalCosto=rows.reduce((a,r)=>a+r.costoVisible,0),totalCM=rows.reduce((a,r)=>a+r.cmo,0);
   let tabla='<div class="table-wrap" style="overflow-x:auto"><table><thead><tr><th>Bloque</th><th>Cliente</th><th>Servicio</th><th>Ingresos</th><th>Contribución / CMB</th><th>Costo equipo</th><th>CMO</th><th>CMO / ingresos</th><th>Estado</th></tr></thead><tbody>';
