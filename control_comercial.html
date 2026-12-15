@@ -469,7 +469,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     <div class="director-filter">
       <span class="filter-label">Director</span>
       <button class="dir-btn active" onclick="filtrarDirector('todos', this)">Todos</button>
-      <button class="dir-btn" onclick="filtrarDirector('mechi', this)"><span class="dir-dot" style="background:#e02020"></span>Mechi · Bagó</button>
+      <button class="dir-btn" onclick="filtrarDirector('mechi', this)"><span class="dir-dot" style="background:#e02020"></span>Verónica · Bagó</button>
       <button class="dir-btn" onclick="filtrarDirector('dani', this)"><span class="dir-dot" style="background:#4488ff"></span>Dani · BP / LP / Pfizer / Marfrig / Molino</button>
       <button class="dir-btn" onclick="filtrarDirector('jp', this)"><span class="dir-dot" style="background:#00c853"></span>JP · McCain / Escorial / UA / Novo Nordisk / Goodyear / Loma Negra</button>
     </div>
@@ -714,7 +714,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     <div class="bottom-grid">
       <div class="mini-card">
         <div class="mini-card-title">Directores · Big Seven</div>
-        <div class="dir-row"><div><div class="dir-row-name"><span class="dir-dot" style="background:#e02020"></span>Mercedes Silva (Mechi)</div><div class="dir-row-clients">Bagó (cuenta total + marcas)</div></div></div>
+        <div class="dir-row"><div><div class="dir-row-name"><span class="dir-dot" style="background:#e02020"></span>Verónica Cigoj</div><div class="dir-row-clients">Bagó (cuenta total + marcas)</div></div></div>
         <div class="dir-row"><div><div class="dir-row-name"><span class="dir-dot" style="background:#4488ff"></span>Daniela Kravanja (Dani)</div><div class="dir-row-clients">Banco Patagonia · La Paulina · Pfizer · Marfrig</div></div></div>
         <div class="dir-row"><div><div class="dir-row-name"><span class="dir-dot" style="background:#00c853"></span>Juan Pablo Echeverría (JP)</div><div class="dir-row-clients">McCain · Escorial · Universal Assistance</div></div></div>
       </div>
@@ -1117,7 +1117,7 @@ let clienteDetalleActivoPerf = 'ITBA';
 let MES_ACTIVO_PERF = 'Total';
 
 const DIRECTORES = {
-  'Bagó':                 { dir:'mechi', color:'#e8001c', nombre:'Mechi' },
+  'Bagó':                 { dir:'mechi', color:'#e8001c', nombre:'Verónica' },
   'Banco Patagonia':      { dir:'dani',  color:'#4444ff', nombre:'Dani' },
   'La Paulina':           { dir:'dani',  color:'#4444ff', nombre:'Dani' },
   'Pfizer':               { dir:'dani',  color:'#4444ff', nombre:'Dani' },
@@ -2919,7 +2919,7 @@ let PERF_SEGMENTO = 'total'; // 'total' | 'nacional' | 'internacional'
 // Y el segmento (Total/Nacional/Internacional) juntos. Usar SIEMPRE esta función
 // en vez de Object.keys(DIRECTORES_PERF) directo, para que ambos filtros no se pisen.
 function clientesPerfVisibles() {
-  let clientes = Object.keys(DIRECTORES_PERF).filter(c => INCLUIR_BAGO_PERF || c !== 'Bagó');
+  let clientes = CLIENTES_PERF_HISTORICOS.filter(c => INCLUIR_BAGO_PERF || c !== 'Bagó');
   if (PERF_SEGMENTO === 'nacional')           clientes = clientes.filter(c => !CLIENTES_PERF_INTERNACIONAL.includes(c) && c !== 'Central Assets · sin marca');
   else if (PERF_SEGMENTO === 'internacional') clientes = clientes.filter(c => CLIENTES_PERF_INTERNACIONAL.includes(c));
   return clientes;
@@ -3814,6 +3814,55 @@ window.addEventListener('pageshow', event => { if (event.persisted) actualizarDa
   });
 })();
 
+// Clasificación confirmada por Juano. Los puestos siguientes están cubiertos por OH.
+const CLIENTES_PERF_HISTORICOS=Object.freeze(Object.keys(DIRECTORES_PERF));
+const PUESTOS_CUBIERTOS_OH=new Set([
+ 'SR MEDIA BUYING EXECUTIVE','SR MULTIMEDIA DESIGNER','COMMERCIAL MANAGER','SR FINANCE SUPERVISOR','TRADE SPECIALIST',
+ 'SR ADMINISTRATIVE ASSISTANT','SVP REVENUE GROWTH & CORPORATE','CONSUMER INSIGHT ANALYST','BRAND PLACEMENT SPECIALIST',
+ 'VP INNOVATION & GROWTH','MEDIA BUYING MANAGER','VP OF COMMERCIAL STRATEGY','RESEARCH DIRECTOR','DIRECTOR OPERATIVO DE BRANDING',
+ 'DIGITAL MARKETING MANAGER','DATA ANALYST','MEDIA BUYING DIRECTOR','CHIEF STRATEGY OFFICER','PROGRAMMATIC LEAD',
+ 'CONSUMER INSIGHT & TRANSMEDIA DIRECTOR','MEDIA INTELLIGENT ANALYST','HEAD OF CREATIVE PRODUCTION','CONTENT DESIGNER',
+ 'PERFORMANCE DESIGNER','JR PROGRAMMATIC'
+].map(normalizarPuestoOH));
+function normalizarPuestoOH(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function aplicarCriteriosConfirmados(json){
+ const original=json.servicios_2026;if(!original?.ok)return original;
+ const m=JSON.parse(JSON.stringify(original));m.ajustesUI={version:'2026-12-15',repartoCentral:[],violettaReferencia:false};
+ for(const lista of [m.reales,m.proyectados])for(const r of lista){
+   const anterior=r.fte||0;let indirecto=0;
+   for(const [p,q] of Object.entries(r.recursos||{}))if(PUESTOS_CUBIERTOS_OH.has(normalizarPuestoOH(p))){indirecto+=q;delete r.recursos[p];}
+   if(indirecto&&anterior>0){r.fte=Math.max(0,anterior-indirecto);r.horas=(r.horas||0)*r.fte/anterior;}
+   r.pendientes=(r.pendientes||[]).filter(p=>!p.startsWith('Falta costo compañía / clasificación:')||!PUESTOS_CUBIERTOS_OH.has(normalizarPuestoOH(p.slice(p.indexOf(':')+1))));
+ }
+ // Noviembre usa octubre únicamente mientras falta el fee confirmado. Una carga nueva prevalece.
+ const v=m.reales.find(r=>r.cliente==='Violetta'&&r.servicio==='Performance'&&r.mes===11);
+ if(v?.pendientes.some(p=>p.startsWith('Fee pendiente de confirmar'))){
+   const fee=Number(json.fees_perf_auto?.Violetta?.Octubre)*1e6;
+   if(fee>0){v.ingresos+=fee;v.contribucion+=fee;v.feeComplementario+=fee;v.feeReferenciaAutorizada=fee;v.pendientes=v.pendientes.filter(p=>!p.startsWith('Fee pendiente de confirmar'));m.ajustesUI.violettaReferencia=true;}
+ }
+ for(const [tipo,lista] of [['real',m.reales],['proyeccion',m.proyectados]]){
+   for(const central of lista.filter(r=>r.cliente==='Central Assets · sin marca'&&r.servicio==='Performance'&&r.horas>0)){
+     const destinos=['Yamaha O.P.','Parts Vu'].map(c=>lista.find(r=>r.cliente===c&&r.servicio==='Performance'&&r.mes===central.mes));
+     const base=destinos.reduce((a,r)=>a+(r?.horas||0),0);
+     if(!destinos.every(Boolean)||!(base>0)){central.pendientes.push('Falta base de horas identificadas para distribuir Central Assets');continue;}
+     for(const r of destinos){const share=r.horas/base;
+       for(const key of ['horas','fte','costoConocido'])r[key]+=central[key]*share;
+       for(const [p,q] of Object.entries(central.recursos))r.recursos[p]=(r.recursos[p]||0)+q*share;
+       m.ajustesUI.repartoCentral.push({tipo,mes:central.mes,cliente:r.cliente,share,horas:central.horas*share,costo:central.costoConocido*share});
+     }
+     for(const key of ['horas','fte','costoConocido','costo'])central[key]=0;central.recursos={};
+     central.pendientes=central.pendientes.filter(p=>!p.startsWith('Falta asignar marca'));
+   }
+   for(const r of lista){
+     r.pendientes=[...new Set(r.pendientes)];r.costo=r.pendientes.some(p=>!p.startsWith('Fee '))?null:r.costoConocido;
+     r.completo=r.pendientes.length===0;r.cmo=r.completo?r.contribucion-r.costo:null;
+     r.costoOH=r.costo===null?null:r.costo*(1+r.oh);r.cmoOH=r.completo?r.contribucion-r.costoOH:null;
+     r.cmoPct=r.cmo!==null&&r.ingresos>0?r.cmo/r.ingresos*100:null;r.cmoPctOH=r.cmoOH!==null&&r.ingresos>0?r.cmoOH/r.ingresos*100:null;
+   }
+ }
+ return m;
+}
+
 // Motor auditado: pesos en origen; millones solo para presentación.
 let SERVICIOS_2026=null;
 // Siempre se abre en datos reales. El escenario no se persiste.
@@ -3832,13 +3881,13 @@ function costoServicio(cliente,area,mes){
   return !r||r.costo===null?NaN:r.costo;
 }
 function cargarServicios2026(json){
-  SERVICIOS_2026=json.servicios_2026||null;
+  SERVICIOS_2026=aplicarCriteriosConfirmados(json)||null;
   actualizarModoProyeccion();
   if(!SERVICIOS_2026?.ok)return;
   // Amplía el alcance de las áreas solo cuando existen dedicación o ingresos.
   for(const r of SERVICIOS_2026.reales){
     const target=r.servicio==='Performance'?DIRECTORES_PERF:r.servicio==='Social'?DIRECTORES_SOCIAL:null;
-    if(target&&(r.horas||r.contribucion)&&!target[r.cliente])target[r.cliente]={color:DIRECTORES[r.cliente]?.color||'#888'};
+    if(target&&r.servicio!=='Performance'&&(r.horas||r.contribucion)&&!target[r.cliente])target[r.cliente]={color:DIRECTORES[r.cliente]?.color||'#888'};
   }
   aplicarRecursosServicios();renderServicios();
   for(const id of ['ingresosEditablePerf','diferencialPerfInput','ingresosEditableSocial']){const el=document.getElementById(id);if(el)el.readOnly=true;}
@@ -3853,7 +3902,7 @@ function aplicarRecursosServicios(){
 function agregarServicioPeriodo(cliente,area,meses){
   const registros=meses.map(m=>registroServicio(cliente,area,m));
   const faltan=registros.some(r=>!r),pendientes=[...new Set(registros.flatMap(r=>r?.pendientes||[]))];
-  if(area==='Performance'&&['Yamaha O.P.','Parts Vu'].includes(cliente)&&meses.some(m=>(registroServicio('Central Assets · sin marca','Performance',m)?.horas||0)>0))pendientes.push('Falta distribuir las horas de Central Assets sin marca entre YOP / Parts Vu');
+  if(area==='Performance'&&['Yamaha O.P.','Parts Vu'].includes(cliente)&&meses.some(m=>(registroServicio('Central Assets · sin marca','Performance',m)?.horas||0)>1e-7))pendientes.push('Falta base para distribuir Central Assets sin marca');
   const costo=registros.reduce((a,r)=>a+(r&&r.costo!==null?r.costo:NaN),0);
   const contribucion=registros.reduce((a,r)=>a+(r?.contribucion||0),0);
   return {registros,costo,contribucion,ingresos:registros.reduce((a,r)=>a+(r?.ingresos||0),0),inversion:registros.reduce((a,r)=>a+(r?.inversion||0),0),fte:registros.reduce((a,r)=>a+(r?.fte||0),0),pendientes,completo:!faltan&&!pendientes.length};
@@ -3872,9 +3921,9 @@ function avisoAreaServicios(area,meses){
   const clientes=area==='Branding'?Object.keys(DIRECTORES):area==='Performance'?clientesPerfVisibles():Object.keys(DIRECTORES_SOCIAL).filter(c=>INCLUIR_IGNIS_SOCIAL||c!=='Ignis M&C');
   const pendientes=clientes.flatMap(c=>agregarServicioPeriodo(c,area,meses).pendientes.map(p=>c+': '+p));
   el.textContent=(meses.includes('Diciembre')?(PROYECTAR_DICIEMBRE?'Diciembre proyectado: dedicación de noviembre × salarios de noviembre. ':'Diciembre real: se muestran las cargas recibidas y los pendientes. '):'')+
-    'Ingresos y costos exclusivos de '+area+'. '+(pendientes.length?'Pendientes: '+[...new Set(pendientes)].join(' · ')+'. CMO afectado pendiente.':'Sin pendientes en los meses seleccionados.');
+    'Ingresos y costos exclusivos de '+area+'. '+(pendientes.length?'Pendientes: '+[...new Set(pendientes)].join(' · ')+'. CMO afectado pendiente.':'Sin pendientes en los meses seleccionados.')+(SERVICIOS_2026.ajustesUI?.violettaReferencia&&area==='Performance'&&meses.includes('Noviembre')?' Violetta noviembre: fee de referencia de octubre autorizado; se reemplaza cuando llega el importe confirmado.':'');
 }
-function bloqueServicio(r){if(r.servicio==='Performance')return 'Perfo';const d=DIRECTORES[r.cliente]?.dir;return d==='dani'?'Dani':d==='jp'?'JP':r.cliente==='Bagó'?'Bagó':'Otros';}
+function bloqueServicio(r){if(r.servicio==='Performance'&&CLIENTES_PERF_HISTORICOS.includes(r.cliente))return 'Perfo';const d=DIRECTORES[r.cliente]?.dir;return d==='dani'?'Dani':d==='jp'?'JP':r.cliente==='Bagó'?'Bagó':'Otros';}
 function resumenServicios(){
   if(!SERVICIOS_2026?.ok)return [];
   const input=[...SERVICIOS_2026.reales.filter(r=>r.mes!==12||!PROYECTAR_DICIEMBRE),...(PROYECTAR_DICIEMBRE?SERVICIOS_2026.proyectados:[])].filter(r=>MESES_SERVICIOS.includes(r.mes));
@@ -3886,7 +3935,7 @@ function resumenServicios(){
     f.pendientes.push(...r.pendientes.map(p=>MESES_COMERCIAL[r.mes-1]+': '+p));
   }
   return Object.values(grupos).filter(r=>r.ingresos||r.contribucion||r.costoConocido||r.horas||r.pendientes.length).sort((a,b)=>a.bloque.localeCompare(b.bloque)||a.cliente.localeCompare(b.cliente)||a.servicio.localeCompare(b.servicio)).map(r=>{
-    if(r.servicio==='Performance'&&['Yamaha O.P.','Parts Vu'].includes(r.cliente)&&MESES_SERVICIOS.some(m=>(registroServicio('Central Assets · sin marca','Performance',m)?.horas||0)>0))r.pendientes.push('Asignación pendiente de las horas de Central Assets sin marca; costo individual aún provisional');
+    if(r.servicio==='Performance'&&['Yamaha O.P.','Parts Vu'].includes(r.cliente)&&MESES_SERVICIOS.some(m=>(registroServicio('Central Assets · sin marca','Performance',m)?.horas||0)>1e-7))r.pendientes.push('Falta base para distribuir Central Assets sin marca');
     r.pendientes=[...new Set(r.pendientes)];r.costoVisible=r.costo*(OH_SERVICIOS?1+r.oh:1);r.cmo=r.pendientes.length?NaN:r.contribucion-r.costoVisible;r.pct=Number.isFinite(r.cmo)&&r.ingresos>0?r.cmo/r.ingresos*100:NaN;return r;
   });
 }
@@ -3904,7 +3953,8 @@ function actualizarModoProyeccion(){
   notice.style.color=PROYECTAR_DICIEMBRE?'#ffe29b':'#ddd';
   notice.textContent=PROYECTAR_DICIEMBRE
     ? 'PROYECCIÓN ACTIVADA · Rentabilidad de diciembre estimada con dedicación y salarios de noviembre; fees TH Marine, YOP y Parts Vu según noviembre cuando diciembre está vacío o cero. Los datos reales siguen actualizándose. Control Comercial conserva los importes comerciales reales. Apagá Proyección para volver a las cargas reales.'
-    : 'DATOS REALES · Actualización automática desde el Sheet. Diciembre usa las cargas reales, sin reemplazarlas por proyecciones. Los datos faltantes se muestran como pendientes. Se conservan las correcciones de salarios, cálculos y separación de servicios.';
+    : 'DATOS REALES · Actualización automática desde el Sheet. Diciembre usa las cargas reales, sin reemplazarlas por proyecciones. Los datos faltantes se muestran como pendientes. Los puestos confirmados como overhead quedan fuera del costo directo.';
+  if(SERVICIOS_2026.ajustesUI?.violettaReferencia)notice.textContent+=' Violetta noviembre: referencia autorizada de octubre mientras falta el fee confirmado.';
 }
 function cambiarProyeccionServicios(){
   if(!SERVICIOS_2026?.ok)return;
@@ -3928,7 +3978,7 @@ function renderServicios(){
   let tabla='<div class="table-wrap" style="overflow-x:auto"><table><thead><tr><th>Bloque</th><th>Cliente</th><th>Servicio</th><th>Ingresos</th><th>Contribución / CMB</th><th>Costo equipo</th><th>CMO</th><th>CMO / ingresos</th><th>Estado</th></tr></thead><tbody>';
   tabla+=rows.map(r=>`<tr><td>${escServicio(r.bloque)}</td><td>${escServicio(r.cliente)}</td><td>${escServicio(r.servicio)}</td><td class="num">${dineroServicio(r.ingresos)}</td><td class="num">${dineroServicio(r.contribucion)}</td><td class="num">${dineroServicio(r.costoVisible)}</td><td class="num" style="color:${r.cmo>=0?'#00c853':'#ff8a95'}">${dineroServicio(r.cmo)}</td><td class="num">${porcentajeServicio(r.pct)}</td><td>${r.pendientes.length?'<details><summary>Pendiente ('+r.pendientes.length+')</summary>'+r.pendientes.map(p=>escServicio(p)).join('<br>')+'</details>':'Conciliado'}</td></tr>`).join('');
   tabla+=`<tr class="total-row"><td colspan="3">TOTAL DEL ALCANCE FILTRADO</td><td>${dineroServicio(totalIng)}</td><td>${dineroServicio(totalCmb)}</td><td>${dineroServicio(totalCosto)}</td><td>${dineroServicio(totalCM)}</td><td>${porcentajeServicio(Number.isFinite(totalCM)&&totalIng>0?totalCM/totalIng*100:NaN)}</td><td>${rows.some(r=>r.pendientes.length)?'Con pendientes':'Conciliado'}</td></tr></tbody></table></div>`;
-  el.innerHTML=tabla+'<p style="font-size:12px;color:var(--text-muted);margin-top:14px">Importes en millones de pesos. CMO = contribución − costo de equipo. Con OH: Branding +123%; otros servicios +68%. Porcentajes sobre ingresos del servicio. Los totales con datos pendientes no se presentan como definitivos. Ingreso cero significa que no se identificó un ingreso separado para ese servicio; no se repartió el ingreso de Branding. «Sin asignar» reúne horas que requieren clasificación y salario; no se distribuyen automáticamente. Central Assets sin marca permanece separado de YOP y Parts Vu. El total de esta vista incluye fees complementarios que aún no están en la tabla comercial y no equivale al Total Agencia.</p>';
+  el.innerHTML=tabla+'<p style="font-size:12px;color:var(--text-muted);margin-top:14px">Importes en millones de pesos. CMO = contribución − costo de equipo. Con OH: Branding +123%; otros servicios +68%. Porcentajes sobre ingresos del servicio. Los totales con datos pendientes no se presentan como definitivos. Ingreso cero significa que no se identificó un ingreso separado para ese servicio; no se repartió el ingreso de Branding. «Sin asignar» reúne horas que requieren clasificación y salario; no se distribuyen automáticamente. Central Assets de Performance se distribuye entre YOP y Parts Vu según el share mensual de sus horas identificadas. Los puestos confirmados como OH no se suman al costo directo. El total de esta vista incluye fees complementarios que aún no están en la tabla comercial y no equivale al Total Agencia.</p>';
 }
 function detalleServicioAuditado(cliente,area,mes,tbodyId,seleccionados,oh){
   const meses=mes==='Total'?seleccionados:[mes],a=agregarServicioPeriodo(cliente,area,meses),tabla=area==='Branding'?TABLA_COSTOS:area==='Performance'?TABLA_COSTOS_PERF:TABLA_COSTOS_SOCIAL;
