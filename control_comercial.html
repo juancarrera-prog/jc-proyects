@@ -456,6 +456,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:center">
       <label>Bloque <select aria-label="Filtrar bloque de servicios" onchange="FILTRO_BLOQUE=this.value;renderServicios()"><option>Todos</option><option>Perfo</option><option>Dani</option><option>JP</option><option>Bagó</option><option>Otros</option></select></label>
       <label>Servicio <select aria-label="Filtrar servicio" onchange="FILTRO_SERVICIO=this.value;renderServicios()"><option>Todos</option><option>Branding</option><option>Performance</option><option>Social</option><option>Creative</option><option>Consumer</option><option>Data Hub</option><option>Sin asignar</option></select></label>
+      <button class="dir-btn" type="button" id="btnCmbPautasServicios" aria-pressed="false" onclick="cambiarCmbPautasPerf()">Incluir CMB de pautas</button>
       <button class="dir-btn" id="btnOHServicios" onclick="OH_SERVICIOS=!OH_SERVICIOS;renderServicios()">Con OH</button>
     </div>
     <div id="contenidoServicios">Esperando datos auditados…</div>
@@ -817,11 +818,12 @@ td {border-bottom-color:rgba(255,255,255,.09);}
 
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px">
       <button id="btnIncluirBagoPerf" onclick="toggleIncluirBagoPerf()" style="background:rgba(0,200,83,0.12);border:1px solid var(--green);border-radius:20px;padding:6px 18px;color:var(--green);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.5px">✓ Incluir Bagó</button>
+      <button class="dir-btn" type="button" id="btnCmbPautasPerf" aria-pressed="false" onclick="cambiarCmbPautasPerf()">Incluir CMB de pautas</button>
       <button id="btnOHPerf" onclick="toggleOH('perf')" style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 18px;color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.5px">Con OH</button>
     </div>
     <div class="section-header">
       <div><div class="section-title">Tabla Consolidada · Performance</div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <div class="section-sub">Contribución − Costo de Equipo · CMO % = CMO $ / Contribución · Costos salariales según vigencia de cada mes · sin OH salvo que actives «Con OH».</div>
+        <div class="section-sub">Rentabilidad del servicio: Fee − Costo de Equipo. «Incluir CMB de pautas» suma ese resultado a la base y al denominador. «Con OH» incorpora overhead.</div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
           <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:#666;white-space:nowrap"><div style="width:8px;height:8px;border-radius:50%;background:#ff4455;flex-shrink:0"></div>CMO % ≤ 0%</div>
           <div style="width:1px;height:12px;background:#333"></div>
@@ -834,7 +836,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
     <div class="table-card">
       <table>
         <thead><tr>
-          <th>Cliente</th><th class="num">Contribución</th><th class="num">Costo Equipo</th>
+          <th>Cliente</th><th class="num">Fee del servicio</th><th class="num">CMB de pautas</th><th class="num">Base CMO</th><th class="num">Costo Equipo</th>
           <th class="num">CMO $</th><th class="num">CMO %</th><th>Con OH</th>
         </tr></thead>
         <tbody id="tbodyPerfConsolidado"></tbody>
@@ -854,7 +856,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
 
     <div class="chart-card">
       <div class="chart-legend">
-        <span class="legend-item"><span class="legend-sq" style="background:#4488ff"></span>CMB</span>
+        <span class="legend-item"><span class="legend-sq" style="background:#4488ff"></span>Base CMO</span>
         <span class="legend-item"><span class="legend-sq" style="background:#f5c400"></span>Costo Equipo</span>
         <span class="legend-item"><span class="legend-sq" style="background:#00c853"></span>CM $</span>
       </div>
@@ -2963,44 +2965,20 @@ function setMesActivoPerf(mes,btn) {
   actualizarBannerVigenciaPerf();
 }
 function renderKPIsPerf(rows) {
-  const tIng  = rows.reduce((a,r)=>a+r.ingresos, 0);
-  // Aplicar OH igual que la tabla
-  const tCosto = ohActivoPerf
-    ? rows.reduce((a,r)=>a+r.costoEq*(1+OH_PERF), 0)
-    : rows.reduce((a,r)=>a+r.costoEq, 0);
-  const tCM  = tIng - tCosto;
-  const tPct = tIng>0 ? (tCM/tIng)*100 : NaN;
-  document.getElementById('kpisPerf').innerHTML=`
-    <div class="kpi"><div class="kpi-label">Contribución</div><div class="kpi-value" style="font-size:26px">${fmtM(tIng)}</div><div class="kpi-sub">CMB del servicio, incluyendo fees</div><div class="kpi-accent" style="background:#4488ff"></div></div>
-    <div class="kpi"><div class="kpi-label">Costo Equipo Total</div><div class="kpi-value" style="font-size:26px">${fmtM(tCosto)}</div><div class="kpi-sub">FTE x Costo Compania${ohActivoPerf?' (con OH)':''}</div><div class="kpi-accent" style="background:var(--yellow)"></div></div>
-    <div class="kpi"><div class="kpi-label">CMO Total</div><div class="kpi-value" style="font-size:26px;color:${tCM>=0?'#00c853':'#ff4455'}">${fmtM(tCM)}</div><div class="kpi-sub">Contribución − Costo Equipo</div><div class="kpi-accent" style="background:var(--green)"></div></div>
-    <div class="kpi"><div class="kpi-label">CMO % Promedio</div><div class="kpi-value" style="font-size:26px;color:${tPct>=20?'#00c853':tPct>=5?'#f5c400':'#ff4455'}">${fmtPctBig7(tPct)}</div><div class="kpi-sub">CMO $ / Contribución</div><div class="kpi-accent" style="background:var(--purple)"></div></div>`;
+ actualizarPillCmbPautas();
+ const fee=rows.reduce((a,r)=>a+r.fees,0),pauta=rows.reduce((a,r)=>a+r.cmbPautas,0),base=rows.reduce((a,r)=>a+r.ingresos,0),cost=rows.reduce((a,r)=>a+r.costoEq*(ohActivoPerf?1+OH_PERF:1),0),cm=base-cost,pct=base>0?cm/base*100:NaN;
+ document.getElementById('kpisPerf').innerHTML=`
+ <div class="kpi"><div class="kpi-label">Fees del servicio</div><div class="kpi-value" style="font-size:26px">${fmtM(fee)}</div><div class="kpi-sub">CMB de pautas: ${fmtM(pauta)} · ${INCLUIR_CMB_PAUTAS_PERF?'incluido':'excluido'} del CMO</div><div class="kpi-accent" style="background:#4488ff"></div></div>
+ <div class="kpi"><div class="kpi-label">Costo Equipo Total</div><div class="kpi-value" style="font-size:26px">${fmtM(cost)}</div><div class="kpi-sub">FTE × Costo Compañía${ohActivoPerf?' · Con OH':''}</div><div class="kpi-accent" style="background:#f5c400"></div></div>
+ <div class="kpi"><div class="kpi-label">CMO Total</div><div class="kpi-value" style="font-size:26px;color:${cm>=0?'#00c853':'#ff4455'}">${fmtM(cm)}</div><div class="kpi-sub">${INCLUIR_CMB_PAUTAS_PERF?'Fee + CMB de pautas':'Fee'} − costo equipo</div><div class="kpi-accent" style="background:#00c853"></div></div>
+ <div class="kpi"><div class="kpi-label">CMO %</div><div class="kpi-value" style="font-size:26px">${fmtPctBig7(pct)}</div><div class="kpi-sub">CMO / ${INCLUIR_CMB_PAUTAS_PERF?'(fee + CMB pautas)':'fee'}</div><div class="kpi-accent" style="background:#aa44ff"></div></div>`;
 }
 function renderPerfConsolidado(rows) {
-  const maxCM=Math.max(...rows.map(r=>r.cm));
-  let html=rows.map(r=>{
-    const d=DIRECTORES_PERF[r.nombre]||{};
-    // Con OH: costo se multiplica por (1+OH), sin OH: costo base
-    const costoDisplay = ohActivoPerf ? r.costoEq*(1+OH_PERF) : r.costoEq;
-    const cmDisplay = r.ingresos - costoDisplay;
-    // CMO% = CMO$ / Fee (r.ingresos)
-    const cmPctDisplay = r.ingresos>0 ? (cmDisplay/r.ingresos)*100 : NaN;
-    const pct=maxCM>0?Math.max(0,Math.min(100,(cmDisplay/maxCM)*100)):0;
-    const barColor=cmPctDisplay>35?'#00c853':cmPctDisplay>=30?'#f5c400':'#ff4455';
-    return `<tr>
-      <td><div class="client-name"><div class="client-dot" style="background:${d.color||'#606060'}"></div>${r.nombre}</div></td>
-      <td class="num" style="color:#aaa">${fmtM(r.ingresos)}</td>
-      <td class="num" style="color:var(--yellow)">${fmtM(costoDisplay)}</td>
-      <td class="num"><div class="cm-bar-wrap"><div class="cm-bar-bg"><div class="cm-bar-fill" style="width:${pct.toFixed(0)}%;background:${barColor}"></div></div><span style="min-width:65px;text-align:right;color:${cmDisplay>=0?'#f0f0f0':'#ff4455'}">${fmtM(cmDisplay)}</span></div></td>
-      <td class="num" style="color:${cmPctDisplay>=25?'#00c853':cmPctDisplay>0?'#f5c400':'#ff4455'};font-weight:600">${fmtPctBig7(cmPctDisplay)}</td>
-      <td>${ohActivoPerf ? getSemaforoOH(cmPctDisplay, true) : ''}</td></tr>`;
-  }).join('');
-  const tI=rows.reduce((a,r)=>a+r.ingresos,0);
-  const tC=ohActivoPerf ? rows.reduce((a,r)=>a+r.costoEq*(1+OH_PERF),0) : rows.reduce((a,r)=>a+r.costoEq,0);
-  const tM=tI-tC;
-  const tP=tI>0?(tM/tI)*100 : NaN;
-  html+=`<tr class="total-row"><td>TOTAL</td><td class="num">${fmtM(tI)}</td><td class="num">${fmtM(tC)}</td><td class="num" style="color:${tM>=0?'#f0f0f0':'#ff4455'}">${fmtM(tM)}</td><td class="num" style="color:${tP>=25?'#00c853':tP>0?'#f5c400':'#ff4455'}">${fmtPctBig7(tP)}</td><td></td></tr>`;
-  document.getElementById('tbodyPerfConsolidado').innerHTML=html;
+ const factor=ohActivoPerf?1+OH_PERF:1;
+ let content=rows.map(r=>{const cost=r.costoEq*factor,cm=r.ingresos-cost,pct=r.ingresos>0?cm/r.ingresos*100:NaN;return `<tr><td><div class="client-name"><div class="client-dot" style="background:${DIRECTORES_PERF[r.nombre]?.color||'#888'}"></div>${r.nombre}</div></td><td class="num">${fmtM(r.fees)}</td><td class="num" style="color:${r.cmbPautas<0?'#ff8a95':'#aaa'}">${fmtM(r.cmbPautas)}</td><td class="num">${fmtM(r.ingresos)}</td><td class="num" style="color:#f5c400">${fmtM(cost)}</td><td class="num" style="color:${cm>=0?'#00c853':'#ff4455'}">${fmtM(cm)}</td><td class="num">${fmtPctBig7(pct)}</td><td>${ohActivoPerf?getSemaforoOH(pct,true):''}</td></tr>`;}).join('');
+ const fee=rows.reduce((a,r)=>a+r.fees,0),pauta=rows.reduce((a,r)=>a+r.cmbPautas,0),base=rows.reduce((a,r)=>a+r.ingresos,0),cost=rows.reduce((a,r)=>a+r.costoEq*factor,0),cm=base-cost;
+ content+=`<tr class="total-row"><td>TOTAL</td><td>${fmtM(fee)}</td><td>${fmtM(pauta)}</td><td>${fmtM(base)}</td><td>${fmtM(cost)}</td><td>${fmtM(cm)}</td><td>${fmtPctBig7(base>0?cm/base*100:NaN)}</td><td></td></tr>`;
+ document.getElementById('tbodyPerfConsolidado').innerHTML=content;
 }
 function renderRankingPerf(rows) {
   const medals=['1','2','3'];
@@ -3024,7 +3002,7 @@ function renderChartPerf(rows) {
   chartPerfInstance=new Chart(document.getElementById('chartPerf'),{
     type:'bar',
     data:{labels,datasets:[
-      {label:'Fee',         data:rows.map(r=>parseFloat(r.ingresos.toFixed(2))),backgroundColor:'rgba(68,136,255,0.7)',borderColor:'#4488ff',borderWidth:1,borderRadius:4},
+      {label:INCLUIR_CMB_PAUTAS_PERF?'Fee + CMB de pautas':'Fee',         data:rows.map(r=>parseFloat(r.ingresos.toFixed(2))),backgroundColor:'rgba(68,136,255,0.7)',borderColor:'#4488ff',borderWidth:1,borderRadius:4},
       {label:'Costo Equipo', data:rows.map(r=>parseFloat((ohActivoPerf?r.costoEq*(1+OH_PERF):r.costoEq).toFixed(2))),backgroundColor:'rgba(245,196,0,0.65)',borderColor:'#f5c400',borderWidth:1,borderRadius:4},
       {label:'CMO $',        data:rows.map(r=>parseFloat((r.ingresos-(ohActivoPerf?r.costoEq*(1+OH_PERF):r.costoEq)).toFixed(2))),backgroundColor:'rgba(0,200,83,0.65)',borderColor:'#00c853',borderWidth:1,borderRadius:4},
     ]},
@@ -3814,6 +3792,32 @@ window.addEventListener('pageshow', event => { if (event.persisted) actualizarDa
   });
 })();
 
+let INCLUIR_CMB_PAUTAS_PERF=false;
+function completarFeesPerformance(json,m){
+ const meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+ for(const r of [...m.reales,...m.proyectados])if(r.servicio==='Performance'){
+   const fuente=json.fees_perf_auto?.[r.cliente]?.[meses[r.mes-1]];
+   r.feeServicio=Number.isFinite(fuente)?fuente*1e6:(r.feeComercial||0)+(r.feeComplementario||0);
+   if(r.feeReferenciaAutorizada>0)r.feeServicio=r.feeReferenciaAutorizada;
+   if(r.proyectado&&r.feeProyectado>0)r.feeServicio=r.feeProyectado;
+   r.cmbPautas=r.contribucion-(r.feeComercial||0)-(r.feeComplementario||0);
+   if(Math.abs(r.cmbPautas)<.00001)r.cmbPautas=0;
+   r.diferenciaRedondeoFee=r.contribucion-r.feeServicio-r.cmbPautas;
+   if(Math.abs(r.diferenciaRedondeoFee)>1)r.pendientes.push('Fee de fuente y comercial no concilian: '+r.diferenciaRedondeoFee.toFixed(2));
+ }
+ return m;
+}
+function basePerformance(fee,pauta){return fee+(INCLUIR_CMB_PAUTAS_PERF?pauta:0);}
+function actualizarPillCmbPautas(){
+ for(const id of ['btnCmbPautasPerf','btnCmbPautasServicios']){const b=document.getElementById(id);if(!b)continue;b.setAttribute('aria-pressed',String(INCLUIR_CMB_PAUTAS_PERF));b.textContent=(INCLUIR_CMB_PAUTAS_PERF?'✓ ':'')+'Incluir CMB de pautas';b.style.color=INCLUIR_CMB_PAUTAS_PERF?'#f5c400':'';b.style.borderColor=INCLUIR_CMB_PAUTAS_PERF?'#f5c400':'';}
+}
+function cambiarCmbPautasPerf(){
+ INCLUIR_CMB_PAUTAS_PERF=!INCLUIR_CMB_PAUTAS_PERF;actualizarPillCmbPautas();
+ if(window._rentDataReady){renderPerfCompleto();actualizarDetallesServicios();}renderServicios();
+}
+
+
+
 // Clasificación confirmada por Juano. Los puestos siguientes están cubiertos por OH.
 const CLIENTES_PERF_HISTORICOS=Object.freeze(Object.keys(DIRECTORES_PERF));
 const PUESTOS_CUBIERTOS_OH=new Set([
@@ -3860,7 +3864,7 @@ function aplicarCriteriosConfirmados(json){
      r.cmoPct=r.cmo!==null&&r.ingresos>0?r.cmo/r.ingresos*100:null;r.cmoPctOH=r.cmoOH!==null&&r.ingresos>0?r.cmoOH/r.ingresos*100:null;
    }
  }
- return m;
+ return completarFeesPerformance(json,m);
 }
 
 // Motor auditado: pesos en origen; millones solo para presentación.
@@ -3896,7 +3900,7 @@ function aplicarRecursosServicios(){
   if(!SERVICIOS_2026?.ok)return;
   for(const [area,target,fees] of [['Branding',CLIENTES_FTE,null],['Performance',CLIENTES_FTE_PERF,INGRESOS_PERF],['Social',CLIENTES_FTE_SOCIAL,INGRESOS_SOCIAL]]){
     const clientes=[...new Set(SERVICIOS_2026.reales.filter(r=>r.servicio===area).map(r=>r.cliente))];
-    for(const c of clientes){target[c]??={};if(fees)fees[c]??={};for(const m of MESES_COMERCIAL){const r=registroServicio(c,area,m),real=SERVICIOS_2026.reales.find(f=>f.cliente===c&&f.servicio===area&&f.mes===MES_NUM[m]);target[c][m]={...(real?.recursos||{})};if(fees)fees[c][m]=r?.contribucion/1e6||0;}}
+    for(const c of clientes){target[c]??={};if(fees)fees[c]??={};for(const m of MESES_COMERCIAL){const r=registroServicio(c,area,m),real=SERVICIOS_2026.reales.find(f=>f.cliente===c&&f.servicio===area&&f.mes===MES_NUM[m]);target[c][m]={...(real?.recursos||{})};if(fees)fees[c][m]=(area==='Performance'?r?.feeServicio:r?.contribucion)/1e6||0;}}
   }
 }
 function agregarServicioPeriodo(cliente,area,meses){
@@ -3905,13 +3909,13 @@ function agregarServicioPeriodo(cliente,area,meses){
   if(area==='Performance'&&['Yamaha O.P.','Parts Vu'].includes(cliente)&&meses.some(m=>(registroServicio('Central Assets · sin marca','Performance',m)?.horas||0)>1e-7))pendientes.push('Falta base para distribuir Central Assets sin marca');
   const costo=registros.reduce((a,r)=>a+(r&&r.costo!==null?r.costo:NaN),0);
   const contribucion=registros.reduce((a,r)=>a+(r?.contribucion||0),0);
-  return {registros,costo,contribucion,ingresos:registros.reduce((a,r)=>a+(r?.ingresos||0),0),inversion:registros.reduce((a,r)=>a+(r?.inversion||0),0),fte:registros.reduce((a,r)=>a+(r?.fte||0),0),pendientes,completo:!faltan&&!pendientes.length};
+  return {registros,costo,contribucion,ingresos:registros.reduce((a,r)=>a+(r?.ingresos||0),0),inversion:registros.reduce((a,r)=>a+(r?.inversion||0),0),fee:registros.reduce((a,r)=>a+(r?.feeServicio||0),0),cmbPautas:registros.reduce((a,r)=>a+(r?.cmbPautas||0),0),fte:registros.reduce((a,r)=>a+(r?.fte||0),0),pendientes,completo:!faltan&&!pendientes.length};
 }
 function rentabilidadAreaAuditada(area,clientes,meses){
   return clientes.map(nombre=>{
-    const a=agregarServicioPeriodo(nombre,area,meses),ingresos=a.pendientes.some(p=>p.startsWith('Fee '))?NaN:a.contribucion/1e6;
+    const a=agregarServicioPeriodo(nombre,area,meses),ingresos=a.pendientes.some(p=>p.startsWith('Fee '))?NaN:(area==='Performance'?basePerformance(a.fee,a.cmbPautas):a.contribucion)/1e6;
     const costoEq=a.pendientes.some(p=>p.includes('Central Assets'))?NaN:a.costo/1e6,cm=ingresos-costoEq;
-    return {nombre,ingresos,costoEq,cm:a.completo?cm:NaN,cmPct:a.completo&&Number.isFinite(cm)&&ingresos>0?cm/ingresos*100:NaN,fte:a.fte,pendientes:a.pendientes};
+    return {nombre,ingresos,fees:a.fee/1e6,cmbPautas:a.cmbPautas/1e6,costoEq,cm:a.completo?cm:NaN,cmPct:a.completo&&Number.isFinite(cm)&&ingresos>0?cm/ingresos*100:NaN,fte:a.fte,pendientes:a.pendientes};
   });
 }
 function avisoAreaServicios(area,meses){
@@ -3930,13 +3934,13 @@ function resumenServicios(){
   const grupos={};
   for(const r of input){
     if(FILTRO_SERVICIO!=='Todos'&&r.servicio!==FILTRO_SERVICIO||FILTRO_BLOQUE!=='Todos'&&bloqueServicio(r)!==FILTRO_BLOQUE)continue;
-    const k=r.cliente+'|'+r.servicio;grupos[k]??={cliente:r.cliente,servicio:r.servicio,bloque:bloqueServicio(r),ingresos:0,contribucion:0,costo:0,costoConocido:0,horas:0,pendientes:[],oh:r.oh};
-    const f=grupos[k];f.ingresos+=r.ingresos;f.contribucion+=r.contribucion;f.costo+=r.costo===null?NaN:r.costo;f.costoConocido+=r.costoConocido;f.horas+=r.horas;
+    const k=r.cliente+'|'+r.servicio;grupos[k]??={cliente:r.cliente,servicio:r.servicio,bloque:bloqueServicio(r),ingresos:0,contribucion:0,feeServicio:0,cmbPautas:0,costo:0,costoConocido:0,horas:0,pendientes:[],oh:r.oh};
+    const f=grupos[k];f.ingresos+=r.ingresos;f.contribucion+=r.contribucion;f.feeServicio+=r.feeServicio||0;f.cmbPautas+=r.cmbPautas||0;f.costo+=r.costo===null?NaN:r.costo;f.costoConocido+=r.costoConocido;f.horas+=r.horas;
     f.pendientes.push(...r.pendientes.map(p=>MESES_COMERCIAL[r.mes-1]+': '+p));
   }
   return Object.values(grupos).filter(r=>r.ingresos||r.contribucion||r.costoConocido||r.horas||r.pendientes.length).sort((a,b)=>a.bloque.localeCompare(b.bloque)||a.cliente.localeCompare(b.cliente)||a.servicio.localeCompare(b.servicio)).map(r=>{
     if(r.servicio==='Performance'&&['Yamaha O.P.','Parts Vu'].includes(r.cliente)&&MESES_SERVICIOS.some(m=>(registroServicio('Central Assets · sin marca','Performance',m)?.horas||0)>1e-7))r.pendientes.push('Falta base para distribuir Central Assets sin marca');
-    r.pendientes=[...new Set(r.pendientes)];r.costoVisible=r.costo*(OH_SERVICIOS?1+r.oh:1);r.cmo=r.pendientes.length?NaN:r.contribucion-r.costoVisible;r.pct=Number.isFinite(r.cmo)&&r.ingresos>0?r.cmo/r.ingresos*100:NaN;return r;
+    r.pendientes=[...new Set(r.pendientes)];r.costoVisible=r.costo*(OH_SERVICIOS?1+r.oh:1);r.baseCMO=r.servicio==='Performance'?basePerformance(r.feeServicio,r.cmbPautas):r.contribucion;r.cmo=r.pendientes.length?NaN:r.baseCMO-r.costoVisible;const denominador=r.servicio==='Performance'?r.baseCMO:r.ingresos;r.pct=Number.isFinite(r.cmo)&&denominador>0?r.cmo/denominador*100:NaN;return r;
   });
 }
 function escServicio(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -3967,6 +3971,7 @@ function actualizarDetallesServicios(){
   for(const [id,render] of detalles){const el=document.getElementById(id);if(el&&el.style.display!=='none')render();}
 }
 function renderServicios(){
+  actualizarPillCmbPautas();
   const el=document.getElementById('contenidoServicios');if(!el)return;
   if(!SERVICIOS_2026?.ok){el.textContent='Esperando la lectura auditada de los servicios…';return;}
   const rows=resumenServicios();
@@ -3975,10 +3980,10 @@ function renderServicios(){
   actualizarModoProyeccion();
   document.getElementById('btnOHServicios').textContent=OH_SERVICIOS?'✓ Con OH':'Con OH';
   const totalIng=rows.reduce((a,r)=>a+r.ingresos,0),totalCmb=rows.reduce((a,r)=>a+r.contribucion,0),totalCosto=rows.reduce((a,r)=>a+r.costoVisible,0),totalCM=rows.reduce((a,r)=>a+r.cmo,0);
-  let tabla='<div class="table-wrap" style="overflow-x:auto"><table><thead><tr><th>Bloque</th><th>Cliente</th><th>Servicio</th><th>Ingresos</th><th>Contribución / CMB</th><th>Costo equipo</th><th>CMO</th><th>CMO / ingresos</th><th>Estado</th></tr></thead><tbody>';
-  tabla+=rows.map(r=>`<tr><td>${escServicio(r.bloque)}</td><td>${escServicio(r.cliente)}</td><td>${escServicio(r.servicio)}</td><td class="num">${dineroServicio(r.ingresos)}</td><td class="num">${dineroServicio(r.contribucion)}</td><td class="num">${dineroServicio(r.costoVisible)}</td><td class="num" style="color:${r.cmo>=0?'#00c853':'#ff8a95'}">${dineroServicio(r.cmo)}</td><td class="num">${porcentajeServicio(r.pct)}</td><td>${r.pendientes.length?'<details><summary>Pendiente ('+r.pendientes.length+')</summary>'+r.pendientes.map(p=>escServicio(p)).join('<br>')+'</details>':'Conciliado'}</td></tr>`).join('');
-  tabla+=`<tr class="total-row"><td colspan="3">TOTAL DEL ALCANCE FILTRADO</td><td>${dineroServicio(totalIng)}</td><td>${dineroServicio(totalCmb)}</td><td>${dineroServicio(totalCosto)}</td><td>${dineroServicio(totalCM)}</td><td>${porcentajeServicio(Number.isFinite(totalCM)&&totalIng>0?totalCM/totalIng*100:NaN)}</td><td>${rows.some(r=>r.pendientes.length)?'Con pendientes':'Conciliado'}</td></tr></tbody></table></div>`;
-  el.innerHTML=tabla+'<p style="font-size:12px;color:var(--text-muted);margin-top:14px">Importes en millones de pesos. CMO = contribución − costo de equipo. Con OH: Branding +123%; otros servicios +68%. Porcentajes sobre ingresos del servicio. Los totales con datos pendientes no se presentan como definitivos. Ingreso cero significa que no se identificó un ingreso separado para ese servicio; no se repartió el ingreso de Branding. «Sin asignar» reúne horas que requieren clasificación y salario; no se distribuyen automáticamente. Central Assets de Performance se distribuye entre YOP y Parts Vu según el share mensual de sus horas identificadas. Los puestos confirmados como OH no se suman al costo directo. El total de esta vista incluye fees complementarios que aún no están en la tabla comercial y no equivale al Total Agencia.</p>';
+  let tabla='<div class="table-wrap" style="overflow-x:auto"><table><thead><tr><th>Bloque</th><th>Cliente</th><th>Servicio</th><th>Ingresos</th><th>Contribución / CMB comercial</th><th>Fee Performance</th><th>CMB pautas Performance</th><th>Base CMO</th><th>Costo equipo</th><th>CMO</th><th>CMO %</th><th>Estado</th></tr></thead><tbody>';
+  tabla+=rows.map(r=>`<tr><td>${escServicio(r.bloque)}</td><td>${escServicio(r.cliente)}</td><td>${escServicio(r.servicio)}</td><td class="num">${dineroServicio(r.ingresos)}</td><td class="num">${dineroServicio(r.contribucion)}</td><td class="num">${r.servicio==='Performance'?dineroServicio(r.feeServicio):'—'}</td><td class="num">${r.servicio==='Performance'?dineroServicio(r.cmbPautas):'—'}</td><td class="num">${dineroServicio(r.baseCMO)}</td><td class="num">${dineroServicio(r.costoVisible)}</td><td class="num" style="color:${r.cmo>=0?'#00c853':'#ff8a95'}">${dineroServicio(r.cmo)}</td><td class="num">${porcentajeServicio(r.pct)}</td><td>${r.pendientes.length?'<details><summary>Pendiente ('+r.pendientes.length+')</summary>'+r.pendientes.map(p=>escServicio(p)).join('<br>')+'</details>':'Conciliado'}</td></tr>`).join('');
+  tabla+=`<tr class="total-row"><td colspan="3">TOTAL DEL ALCANCE FILTRADO</td><td>${dineroServicio(totalIng)}</td><td>${dineroServicio(totalCmb)}</td><td>${dineroServicio(rows.filter(r=>r.servicio==='Performance').reduce((a,r)=>a+r.feeServicio,0))}</td><td>${dineroServicio(rows.filter(r=>r.servicio==='Performance').reduce((a,r)=>a+r.cmbPautas,0))}</td><td>${dineroServicio(rows.reduce((a,r)=>a+r.baseCMO,0))}</td><td>${dineroServicio(totalCosto)}</td><td>${dineroServicio(totalCM)}</td><td>${porcentajeServicio(Number.isFinite(totalCM)&&totalIng>0?totalCM/rows.reduce((a,r)=>a+(r.servicio==='Performance'?r.baseCMO:r.ingresos),0)*100:NaN)}</td><td>${rows.some(r=>r.pendientes.length)?'Con pendientes':'Conciliado'}</td></tr></tbody></table></div>`;
+  el.innerHTML=tabla+'<p style="font-size:12px;color:var(--text-muted);margin-top:14px">Importes en millones de pesos. CMO = contribución − costo de equipo. Con OH: Branding +123%; otros servicios +68%. Performance: CMO y porcentaje sobre fee por defecto; la pill suma CMB de pautas a la base. Otros servicios: CMO sobre contribución y porcentaje sobre ingresos. Los totales con datos pendientes no se presentan como definitivos. Ingreso cero significa que no se identificó un ingreso separado para ese servicio; no se repartió el ingreso de Branding. «Sin asignar» reúne horas que requieren clasificación y salario; no se distribuyen automáticamente. Central Assets de Performance se distribuye entre YOP y Parts Vu según el share mensual de sus horas identificadas. Los puestos confirmados como OH no se suman al costo directo. El total de esta vista incluye fees complementarios que aún no están en la tabla comercial y no equivale al Total Agencia.</p>';
 }
 function detalleServicioAuditado(cliente,area,mes,tbodyId,seleccionados,oh){
   const meses=mes==='Total'?seleccionados:[mes],a=agregarServicioPeriodo(cliente,area,meses),tabla=area==='Branding'?TABLA_COSTOS:area==='Performance'?TABLA_COSTOS_PERF:TABLA_COSTOS_SOCIAL;
@@ -3990,7 +3995,7 @@ function detalleServicioAuditado(cliente,area,mes,tbodyId,seleccionados,oh){
     return `<tr><td>${escServicio(p)}</td><td class="num">${area==='Branding'&&cliente==='Bagó'?q+' personas-mes':(q*100).toFixed(2)+'%'}</td><td class="num">${mes==='Total'?'Vigencia de cada mes':fmtCosto(tabla[p]?.[columnaCostoVigente(tabla,mes)])}</td><td class="num">${dineroServicio(costo*factor)}</td><td class="num">${porcentajeServicio(Number.isFinite(a.costo)&&a.costo>0?costo/a.costo*100:NaN)}</td></tr>`;
   }).join('');
   document.getElementById(tbodyId).innerHTML=html+`<tr class="total-row"><td colspan="3">TOTAL · ${escServicio(cliente)} · ${mes}${oh?' · Con OH':''}</td><td>${dineroServicio(a.costo*factor)}</td><td>${Number.isFinite(a.costo)?'100%':'Pendiente'}</td></tr>`+(a.pendientes.length?`<tr><td colspan="5">${a.pendientes.map(escServicio).join(' · ')}</td></tr>`:'');
-  for(const id of area==='Performance'?['ingresosEditablePerf','diferencialPerfInput']:area==='Social'?['ingresosEditableSocial']:[]){const el=document.getElementById(id);if(el){el.readOnly=true;el.title='Los importes se toman del origen por servicio';if(!id.includes('diferencial'))el.value=Number.isFinite(a.contribucion)?a.contribucion/1e6:'';}}
+  for(const id of area==='Performance'?['ingresosEditablePerf','diferencialPerfInput']:area==='Social'?['ingresosEditableSocial']:[]){const el=document.getElementById(id);if(el){el.readOnly=true;el.title='Los importes se toman del origen por servicio';if(!id.includes('diferencial'))el.value=Number.isFinite(a.contribucion)?(area==='Performance'?basePerformance(a.fee,a.cmbPautas):a.contribucion)/1e6:'';}}
 }
 
 </script>
