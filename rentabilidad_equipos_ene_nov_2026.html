@@ -228,7 +228,7 @@ function calc(r){const base=r.base+(pauta?r.pauta:0),cost=oh?r.costOH:r.cost,cm=
 function total(rows){const t=rows.map(calc).reduce((a,r)=>({base:a.base+r.base,cost:a.cost+r.cost,cm:a.cm+r.cm,den:a.den+r.den}),{base:0,cost:0,cm:0,den:0});t.pct=t.den>0?t.cm/t.den*100:NaN;return t;}
 function gruposVisibles(){
  const areas=[...new Set(D.groups.map(g=>g.area))];
- const groups=D.groups.map(g=>({...g,rows:g.rows.filter(r=>incluirBagoPerf||!(r.cliente==='Bagó'&&r.servicio==='Performance')).slice().sort((a,b)=>{const pa=calc(a).pct,pb=calc(b).pct;return (Number.isFinite(pb)?pb:-Infinity)-(Number.isFinite(pa)?pa:-Infinity)||a.cliente.localeCompare(b.cliente,'es');})}));
+ const groups=D.groups.map(g=>({...g,rows:g.rows.filter(r=>incluirBagoPerf||!(r.cliente==='Bagó'&&r.servicio==='Performance')).slice().sort((a,b)=>{return calc(b).cm-calc(a).cm||a.cliente.localeCompare(b.cliente,'es');})}));
  const cm=total(groups.flatMap(g=>g.rows)).cm;
  return groups.sort((a,b)=>areas.indexOf(a.area)-areas.indexOf(b.area)||(cm!==0?(total(b.rows).cm/cm-total(a.rows).cm/cm):total(b.rows).cm-total(a.rows).cm)||a.equipo.localeCompare(b.equipo,'es'));
 }
