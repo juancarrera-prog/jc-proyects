@@ -140,6 +140,12 @@ th {
   letter-spacing: .05em;
 }
 td { padding: 11px 10px; border-color: #2b2f33; }
+#cuadro th:nth-child(n+4),
+#cuadro tbody td:not(.area):not(.team):not(.client):not(.label),
+.compact th:not(:first-child),.compact td:not(:first-child) {
+  text-align: center;
+  vertical-align: middle;
+}
 tbody tr:hover td:not(.area):not(.team):not(.team-total) { background: rgba(255,255,255,.035); }
 .area { background: #1c1e20; color: #f0eee8; font-size: 11px; font-weight: 700; }
 .team { background: #14181c; color: #e1ddd8; font-size: 11px; font-weight: 600; }
