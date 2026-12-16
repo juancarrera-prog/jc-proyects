@@ -210,7 +210,17 @@ a:hover { color: #ffc5bd; }
   .callout { background:#f6f0eb; }
   a { color:#8d3029; }
 }
-</style></head><body><main>
+</style><style id="toggle-squash">.controls {gap:14px;align-items:center}
+.controls .pill {position:relative;isolation:isolate;min-height:48px;padding:12px 47px;border-radius:999px;border:1px solid #5c3b36;background:#151416;color:#e8e4df;font-size:12px;font-weight:650;overflow:hidden;box-shadow:inset 0 1px 2px #0005;transition:background 450ms ease,border-color 450ms ease,box-shadow 450ms ease;}
+.controls .pill::before {content:'';position:absolute;z-index:-1;top:8px;left:8px;width:30px;height:30px;border-radius:50%;background:#a33b31;box-shadow:inset 0 2px 3px #ffffff28,0 2px 5px #0005;}
+.controls .pill[aria-pressed=true] {background:#491b17;border-color:#e93325;box-shadow:inset 0 1px 2px #0004,0 0 0 1px #e9332515;color:#fff}
+.controls .pill[aria-pressed=true]::before {left:calc(100% - 38px);background:#e93325;box-shadow:inset 0 2px 3px #ffffff35,0 2px 8px #e9332533}
+.controls .pill.squash-ready[aria-pressed=true]::before {animation:squash-on 620ms cubic-bezier(.22,.75,.2,1) both}
+.controls .pill.squash-ready[aria-pressed=false]::before {animation:squash-off 620ms cubic-bezier(.22,.75,.2,1) both}
+@keyframes squash-on {0%{left:8px;width:30px;border-radius:50%}40%{left:calc(50% - 27px);width:54px;border-radius:20px}78%{left:calc(100% - 43px);width:35px;border-radius:20px}100%{left:calc(100% - 38px);width:30px;border-radius:50%}}
+@keyframes squash-off {0%{left:calc(100% - 38px);width:30px;border-radius:50%}40%{left:calc(50% - 27px);width:54px;border-radius:20px}78%{left:8px;width:35px;border-radius:20px}100%{left:8px;width:30px;border-radius:50%}}
+.squash-note {border-left:2px solid #e93325;padding:10px 14px;background:#171314;color:#c6bcb5;font-size:12px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){.controls .pill,.controls .pill::before{animation:none!important;transition:none!important}}</style></head><body><main>
 <div class="top"><div><div class="eyebrow">IGNIS · CONTROL COMERCIAL</div><h1>Rentabilidad por equipo y cliente</h1><div class="muted">Enero–noviembre 2026 · Importes en millones de pesos argentinos</div></div><div class="badge">Corte histórico · Datos verificados 16/12/2026</div></div>
 <div class="controls"><button class="pill" id="oh" type="button" aria-pressed="false">Con OH</button><button class="pill" id="pauta" type="button" aria-pressed="false" title="Suma el resultado de pautas a los fees de Performance. Branding ya utiliza su CMB.">Incluir CMB de pauta</button>
 <button class="pill" id="bagoPerf" type="button" aria-pressed="true">✓ Incluir Bagó Performance</button></div><div class="mode" id="modo"></div><div class="metrics" id="metrics"></div>
@@ -245,4 +255,4 @@ const it=calc(nat.rows.find(r=>r.cliente==='ITBA'));document.getElementById('itb
 const extra=D.rest.map(r=>({r,v:calc(r)})).filter(x=>x.v.base>0&&x.v.cm<0).sort((a,b)=>a.v.cm-b.v.cm);document.getElementById('otrosAvisos').innerHTML=extra.map(({r,v})=>'<li><b>'+safe(r.nombre)+':</b> CMO '+m(v.cm)+' M. Revisar ingresos propios y alcance contractual.</li>').join('')||'<li>No hay otros servicios con ingreso separado y CMO negativo en este modo; revisar los apoyos y contratos integrados en la apertura complementaria.</li>'; const rest=total(D.rest),full=total([...all,...D.rest]);document.getElementById('rest').innerHTML=D.rest.map(r=>{const v=calc(r);return'<tr><td>'+safe(r.nombre)+'</td><td>'+m(v.base)+'</td><td>'+m(v.cost)+'</td><td class="'+color(v.cm)+'">'+m(v.cm)+'</td><td>'+pct(v.pct)+'</td></tr>';}).join('')+'<tr class="total-row"><td>APERTURA COMPLEMENTARIA</td><td>'+m(rest.base)+'</td><td>'+m(rest.cost)+'</td><td>'+m(rest.cm)+'</td><td>'+pct(rest.pct)+'</td></tr>';document.getElementById('conciliacion').innerHTML='<p><b>Conciliación del alcance:</b> CMO del cuadro principal $'+m(t.cm)+' M + apertura complementaria $'+m(rest.cm)+' M = CMO del alcance revisado $'+m(full.cm)+' M.</p>';
 }
 document.getElementById('oh').addEventListener('click',()=>{oh=!oh;render();});document.getElementById('pauta').addEventListener('click',()=>{pauta=!pauta;render();});document.getElementById('bagoPerf').addEventListener('click',()=>{incluirBagoPerf=!incluirBagoPerf;render();});render();
-</script></body></html>
+</script><script>document.querySelectorAll('.controls .pill').forEach(b=>b.addEventListener('click',()=>b.classList.add('squash-ready')));</script></body></html>
