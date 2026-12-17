@@ -221,12 +221,12 @@ a:hover { color: #ffc5bd; }
 @keyframes squash-off {0%{left:calc(100% - 38px);width:30px;border-radius:50%}40%{left:calc(50% - 27px);width:54px;border-radius:20px}78%{left:8px;width:35px;border-radius:20px}100%{left:8px;width:30px;border-radius:50%}}
 .squash-note {border-left:2px solid #e93325;padding:10px 14px;background:#171314;color:#c6bcb5;font-size:12px;margin-top:16px}
 @media(prefers-reduced-motion:reduce){.controls .pill,.controls .pill::before{animation:none!important;transition:none!important}}</style><style id="number-odometer">/* Each digit has its own vertical reel. Final text remains accessible/copyable. */
-.odo{display:inline-flex!important;align-items:baseline;font:inherit!important;color:inherit!important;letter-spacing:inherit!important;text-transform:none!important;white-space:nowrap;vertical-align:baseline}
+.odo{display:inline-flex!important;align-items:center;font:inherit!important;color:inherit!important;letter-spacing:inherit!important;text-transform:none!important;white-space:nowrap;vertical-align:middle;line-height:1.2em!important}
 .odo .odo-value{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important}
 .odo .odo-wheel{display:inline-block!important;position:relative;overflow:hidden;width:.64em;height:1.2em;line-height:1.2em!important;vertical-align:bottom;font:inherit!important;color:inherit!important;letter-spacing:0!important}
 .odo .odo-track{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;font:inherit!important;color:inherit!important;line-height:1.2em!important;text-align:center;will-change:transform}
 .odo-track::before{content:attr(data-roll);white-space:pre;display:block;line-height:1.2em}
-.odo .odo-mark{display:inline!important;font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
+.odo .odo-mark{display:block!important;flex:0 0 auto;height:1.2em;font:inherit!important;line-height:1.2em!important;color:inherit!important;letter-spacing:inherit!important}
 .odo-mark::before{content:attr(data-char)}
 @media print{.odo .odo-value{position:static!important;width:auto!important;height:auto!important;clip-path:none;overflow:visible!important}.odo .odo-wheel,.odo .odo-mark{display:none!important}}
 </style></head><body><main>
