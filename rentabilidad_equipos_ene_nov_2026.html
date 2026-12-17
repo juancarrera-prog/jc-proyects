@@ -220,7 +220,16 @@ a:hover { color: #ffc5bd; }
 @keyframes squash-on {0%{left:8px;width:30px;border-radius:50%}40%{left:calc(50% - 27px);width:54px;border-radius:20px}78%{left:calc(100% - 43px);width:35px;border-radius:20px}100%{left:calc(100% - 38px);width:30px;border-radius:50%}}
 @keyframes squash-off {0%{left:calc(100% - 38px);width:30px;border-radius:50%}40%{left:calc(50% - 27px);width:54px;border-radius:20px}78%{left:8px;width:35px;border-radius:20px}100%{left:8px;width:30px;border-radius:50%}}
 .squash-note {border-left:2px solid #e93325;padding:10px 14px;background:#171314;color:#c6bcb5;font-size:12px;margin-top:16px}
-@media(prefers-reduced-motion:reduce){.controls .pill,.controls .pill::before{animation:none!important;transition:none!important}}</style></head><body><main>
+@media(prefers-reduced-motion:reduce){.controls .pill,.controls .pill::before{animation:none!important;transition:none!important}}</style><style id="number-odometer">/* Each digit has its own vertical reel. Final text remains accessible/copyable. */
+.odo{display:inline-flex!important;align-items:baseline;font:inherit!important;color:inherit!important;letter-spacing:inherit!important;text-transform:none!important;white-space:nowrap;vertical-align:baseline}
+.odo .odo-value{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important}
+.odo .odo-wheel{display:inline-block!important;position:relative;overflow:hidden;width:.64em;height:1.2em;line-height:1.2em!important;vertical-align:bottom;font:inherit!important;color:inherit!important;letter-spacing:0!important}
+.odo .odo-track{display:block!important;position:absolute;inset:0 auto auto 0;width:100%;font:inherit!important;color:inherit!important;line-height:1.2em!important;text-align:center;will-change:transform}
+.odo-track::before{content:attr(data-roll);white-space:pre;display:block;line-height:1.2em}
+.odo .odo-mark{display:inline!important;font:inherit!important;color:inherit!important;letter-spacing:inherit!important}
+.odo-mark::before{content:attr(data-char)}
+@media print{.odo .odo-value{position:static!important;width:auto!important;height:auto!important;clip-path:none;overflow:visible!important}.odo .odo-wheel,.odo .odo-mark{display:none!important}}
+</style></head><body><main>
 <div class="top"><div><div class="eyebrow">IGNIS · CONTROL COMERCIAL</div><h1>Rentabilidad por equipo y cliente</h1><div class="muted">Enero–noviembre 2026 · Importes en millones de pesos argentinos</div></div><div class="badge">Corte histórico · Datos verificados 16/12/2026</div></div>
 <div class="controls"><button class="pill" id="oh" type="button" aria-pressed="false">Con OH</button><button class="pill" id="pauta" type="button" aria-pressed="false" title="Suma el resultado de pautas a los fees de Performance. Branding ya utiliza su CMB.">Incluir CMB de pauta</button>
 <button class="pill" id="bagoPerf" type="button" aria-pressed="true">✓ Incluir Bagó Performance</button></div><div class="mode" id="modo"></div><div class="metrics" id="metrics"></div>
@@ -256,4 +265,77 @@ const it=calc(nat.rows.find(r=>r.cliente==='ITBA'));document.getElementById('itb
 const extra=D.rest.map(r=>({r,v:calc(r)})).filter(x=>x.v.base>0&&x.v.cm<0).sort((a,b)=>a.v.cm-b.v.cm);document.getElementById('otrosAvisos').innerHTML=extra.map(({r,v})=>'<li><b>'+safe(r.nombre)+':</b> CMO '+m(v.cm)+' M. Revisar ingresos propios y alcance contractual.</li>').join('')||'<li>No hay otros servicios con ingreso separado y CMO negativo en este modo; revisar los apoyos y contratos integrados en la apertura complementaria.</li>'; const rest=total(D.rest),full=total([...all,...D.rest]);document.getElementById('rest').innerHTML=D.rest.map(r=>{const v=calc(r);return'<tr><td>'+safe(r.nombre)+'</td><td>'+m(v.base)+'</td><td>'+m(v.cost)+'</td><td class="'+color(v.cm)+'">'+m(v.cm)+'</td><td>'+pct(v.pct)+'</td></tr>';}).join('')+'<tr class="total-row"><td>APERTURA COMPLEMENTARIA</td><td>'+m(rest.base)+'</td><td>'+m(rest.cost)+'</td><td>'+m(rest.cm)+'</td><td>'+pct(rest.pct)+'</td></tr>';document.getElementById('conciliacion').innerHTML='<p><b>Conciliación del alcance:</b> CMO del cuadro principal $'+m(t.cm)+' M + apertura complementaria $'+m(rest.cm)+' M = CMO del alcance revisado $'+m(full.cm)+' M.</p>';
 }
 document.getElementById('oh').addEventListener('click',()=>{oh=!oh;render();});document.getElementById('pauta').addEventListener('click',()=>{pauta=!pauta;render();});document.getElementById('bagoPerf').addEventListener('click',()=>{incluirBagoPerf=!incluirBagoPerf;render();});render();
+</script><script>/* Presentation only: capture rendered values by client/service, then roll to new values. */
+(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function targets(){
+  const out=[];
+  for(const tableId of ['cuadro','rest']){
+   const root=document.getElementById(tableId);if(!root)continue;
+   const rows=tableId==='cuadro'?root.querySelectorAll('tbody tr'):root.querySelectorAll('tr');
+   let team='';
+   for(const row of rows){
+    const teamCell=row.querySelector('.team');if(teamCell)team=teamCell.textContent;
+    const label=row.querySelector('.client')||row.querySelector('td');if(!label)continue;
+    const name=label.textContent;
+    let index=0,groupIndex=0;
+    for(const cell of row.querySelectorAll('td')){
+     if(!/^-?[\d.,]+%?$/.test(cell.textContent.trim()))continue;
+     const key=cell.classList.contains('team-total')?tableId+'|team|'+team+'|'+groupIndex++:tableId+'|'+team+'|'+name+'|'+index++;
+     out.push([key,cell]);
+    }
+   }
+  }
+  document.querySelectorAll('#metrics strong').forEach((el,i)=>out.push(['metric|'+i,el]));
+  document.querySelectorAll('#equipos li,#alertas li,#otrosAvisos li,#perfo,#social,#itba,#conciliacion').forEach(host=>{
+   const scope=host.id||host.parentElement.id+'|'+(host.querySelector('b')?.textContent||'');
+   if(!host.querySelector('.odo-prose')){
+    const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT),nodes=[];let node;
+    while(node=walker.nextNode())nodes.push(node);
+    let index=0;
+    for(const text of nodes){
+     const pattern=/-?\d[\d.]*,\d+%?/g,source=text.textContent;let match,last=0;
+     const fragment=document.createDocumentFragment();
+     while(match=pattern.exec(source)){
+      fragment.append(document.createTextNode(source.slice(last,match.index)));
+      const part=document.createElement('span');part.className='odo-prose';part.dataset.odoKey=scope+'|'+index++;part.textContent=match[0];fragment.append(part);last=match.index+match[0].length;
+     }
+     if(last){fragment.append(document.createTextNode(source.slice(last)));text.replaceWith(fragment);}
+    }
+   }
+   host.querySelectorAll('.odo-prose').forEach(el=>out.push(['prose|'+el.dataset.odoKey,el]));
+  });
+  return out;
+ }
+ function roll(el,previous){
+  const value=el.textContent.trim();
+  if(!previous||value===previous||!/[0-9]/.test(value)||!/[0-9]/.test(previous))return;
+  const oldDigits=previous.replace(/\D/g,''),newDigits=value.replace(/\D/g,'');
+  const parse=s=>Number(s.replace(/\./g,'').replace(',','.').replace('%',''));
+  const down=parse(value)<parse(previous),fragment=document.createDocumentFragment();
+  const wrap=document.createElement('span');wrap.className='odo';
+  const readable=document.createElement('span');readable.className='odo-value';readable.textContent=value;wrap.append(readable);
+  let digitIndex=0;
+  for(const char of value){
+   if(!/\d/.test(char)){const mark=document.createElement('span');mark.className='odo-mark';mark.setAttribute('aria-hidden','true');mark.setAttribute('data-char',char);wrap.append(mark);continue;}
+   const priorIndex=oldDigits.length-newDigits.length+digitIndex;
+   const from=Number(oldDigits[priorIndex]??'0'),to=Number(char);
+   const wheel=document.createElement('span');wheel.className='odo-wheel';wheel.setAttribute('aria-hidden','true');
+   const track=document.createElement('span');track.className='odo-track';
+   const sequence=Array.from({length:30},(_,i)=>String(i%10)).join('\n');track.setAttribute('data-roll',sequence);
+   const start=10+from,end=from===to?start:(down?to:20+to);
+   track.style.transform='translateY('+(-end*1.2)+'em)';wheel.append(track);wrap.append(wheel);
+   if(from!==to)track.animate([{transform:'translateY('+(-start*1.2)+'em)'},{transform:'translateY('+(-end*1.2)+'em)'}],{duration:1050+digitIndex*35,easing:'cubic-bezier(.22,.75,.18,1)',fill:'none'});
+   digitIndex++;
+  }
+  fragment.append(wrap);el.replaceChildren(fragment);
+ }
+ const original=render;
+ render=function(){
+  const previous=new Map(targets().map(([key,el])=>[key,el.textContent.trim()]));
+  original();
+  if(reduced.matches)return;
+  for(const [key,el] of targets())roll(el,previous.get(key));
+ };
+})();
 </script><script>document.querySelectorAll('.controls .pill').forEach(b=>b.addEventListener('click',()=>b.classList.add('squash-ready')));</script></body></html>
