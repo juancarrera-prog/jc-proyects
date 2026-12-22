@@ -522,7 +522,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
           <div style="font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.6px;margin-top:7px">CMB / Fees %</div>
         </div>
         <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
-          <svg id="agGaugeVsCmb" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Vs CMB P.">
+          <svg id="agGaugeVsCmb" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Desvío de CMB comercial contra presupuesto 1st Update">
             <circle cx="40" cy="40" r="30" fill="none" stroke="#222" stroke-width="7"/>
             <g class="gauge-arc-wrap">
               <circle class="gauge-arc" cx="40" cy="40" r="30" fill="none" stroke="#555"
@@ -535,7 +535,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
               font-family="'Inter',system-ui,sans-serif">—</text>
           </svg>
           <div id="agGaugeVsCmbVal" style="display:none">—</div>
-          <div style="font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.6px;margin-top:7px">Vs CMB P.</div>
+          <div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.3px;margin-top:7px;max-width:118px;line-height:1.35" title="CMB comercial original contra CMB comercial presupuestado del 1st Update; no compara CMB / Fees curado.">Vs CMB comercial<br>presupuestado</div><small id="agCmbComercialRef" style="display:block;max-width:130px;font-size:9px;line-height:1.4;color:#888;margin-top:5px">—</small>
         </div>
         <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
           <svg id="agGaugeCons" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Consumido">
@@ -614,7 +614,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
           <div style="font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.6px;margin-top:7px">CMB / Fees %</div>
         </div>
         <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
-          <svg id="b7GaugeVsCmb" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Vs CMB P.">
+          <svg id="b7GaugeVsCmb" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Desvío de CMB comercial contra presupuesto 1st Update">
             <circle cx="40" cy="40" r="30" fill="none" stroke="#222" stroke-width="7"/>
             <g class="gauge-arc-wrap">
               <circle class="gauge-arc" cx="40" cy="40" r="30" fill="none" stroke="#555"
@@ -627,7 +627,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
               font-family="'Inter',system-ui,sans-serif">—</text>
           </svg>
           <div id="b7GaugeVsCmbVal" style="display:none">—</div>
-          <div style="font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.6px;margin-top:7px">Vs CMB P.</div>
+          <div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.3px;margin-top:7px;max-width:118px;line-height:1.35" title="CMB comercial original contra CMB comercial presupuestado del 1st Update; no compara CMB / Fees curado.">Vs CMB comercial<br>presupuestado</div><small id="b7CmbComercialRef" style="display:block;max-width:130px;font-size:9px;line-height:1.4;color:#888;margin-top:5px">—</small>
         </div>
         <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
           <svg id="b7GaugeCons" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Consumido">
@@ -4042,9 +4042,26 @@ function actualizarBaseCuradaCC(){
  aplicarControlComercialReal();renderTablas(DATA);renderKPIsAgencia(DATA.agencia);
  const a=baseCuradaCC('Total Agencia',MESES_CC_SELECCIONADOS),btn=document.getElementById('btnPautaCC'),note=document.getElementById('notaBaseCC');
  if(btn){btn.setAttribute('aria-pressed',String(INCLUIR_PAUTA_CC));btn.textContent=(INCLUIR_PAUTA_CC?'✓ ':'')+'Incluir CMB de pauta';}
- if(note)note.textContent=a.pendientes.length?'Base curada pendiente: '+a.pendientes.join(' · '):'CMB / Fees: Branding + fees de Performance y Social'+(INCLUIR_PAUTA_CC?' + CMB de pauta de Performance.':'. Pauta excluida del total.')+' CMB de pauta separado: '+fmtCC(a.pauta/1000)+' M. Presupuesto CMB histórico: otra base; sin variación comparable. Sin costos de equipo ni OH en este indicador.';
+ if(note)note.textContent=a.pendientes.length?'Base curada pendiente: '+a.pendientes.join(' · '):'CMB / Fees: Branding + fees de Performance y Social'+(INCLUIR_PAUTA_CC?' + CMB de pauta de Performance.':'. Pauta excluida del total.')+' CMB de pauta separado: '+fmtCC(a.pauta/1000)+' M. Los gauges históricos comparan CMB comercial original contra presupuesto 1st Update; no comparan CMB / Fees. Sin costos de equipo ni OH en este indicador.';
 }
 document.getElementById('btnPautaCC').addEventListener('click',()=>{INCLUIR_PAUTA_CC=!INCLUIR_PAUTA_CC;actualizarBaseCuradaCC();});
+</script><script id="comparacion-cmb-comercial">// Historical commercial deviation is independent of the curated CMB/Fees base.
+function comparacionCmbComercialCC(prefix){
+ const keys=prefix==='ag'?['Total Agencia']:prefix==='b7'?(DATA?.clientes||[]).filter(r=>CLIENTES_COMERCIAL.includes(r.nombre)&&(directorActivo==='todos'||DIRECTORES[r.nombre]?.dir===directorActivo)).map(r=>r.nombre):[];
+ if(!keys.length)return{real:NaN,presupuesto:NaN,desvio:null};
+ let real=0,presupuesto=0;
+ for(const key of keys){const raw=CONTROL_RAW[key]||{},budget=PRESUP_CMB[key]||{};for(const mes of MESES_CC_SELECCIONADOS){real+=Number(raw['2026-'+MES_NUM[mes]]?.cmb||0)/1000;presupuesto+=Number(budget[mes]||0);}}
+ return{real,presupuesto,desvio:presupuesto!==0?(real-presupuesto)/presupuesto*100:null};
+}
+const renderGaugeConBaseCuradaCC=renderKPIsGauge;
+renderKPIsGauge=function(data,prefix){
+ if(!['ag','b7'].includes(prefix))return renderGaugeConBaseCuradaCC(data,prefix);
+ const historico=comparacionCmbComercialCC(prefix);
+ renderGaugeConBaseCuradaCC({...data,vsCmb:historico.desvio},prefix);
+ const ref=document.getElementById(prefix+'CmbComercialRef');
+ if(ref)ref.textContent='Comercial: '+fmtCC(historico.real)+' M · Presup.: '+fmtCC(historico.presupuesto)+' M';
+};
 </script></body>
 </html>
+
 
