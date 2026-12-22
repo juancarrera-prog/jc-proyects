@@ -535,7 +535,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
               font-family="'Inter',system-ui,sans-serif">—</text>
           </svg>
           <div id="agGaugeVsCmbVal" style="display:none">—</div>
-          <div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.3px;margin-top:7px;max-width:118px;line-height:1.35" title="CMB comercial original contra CMB comercial presupuestado del 1st Update; no compara CMB / Fees curado.">Vs CMB comercial<br>presupuestado</div><small id="agCmbComercialRef" style="display:block;max-width:130px;font-size:9px;line-height:1.4;color:#888;margin-top:5px">—</small>
+          <div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.3px;margin-top:7px;max-width:118px;line-height:1.35" title="CMB comercial original contra CMB comercial presupuestado del 1st Update; no compara CMB / Fees curado.">Vs CMB pres.</div><small id="agCmbComercialRef" style="display:block;max-width:130px;font-size:9px;line-height:1.4;color:#888;margin-top:5px">—</small>
         </div>
         <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
           <svg id="agGaugeCons" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Consumido">
@@ -627,7 +627,7 @@ td {border-bottom-color:rgba(255,255,255,.09);}
               font-family="'Inter',system-ui,sans-serif">—</text>
           </svg>
           <div id="b7GaugeVsCmbVal" style="display:none">—</div>
-          <div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.3px;margin-top:7px;max-width:118px;line-height:1.35" title="CMB comercial original contra CMB comercial presupuestado del 1st Update; no compara CMB / Fees curado.">Vs CMB comercial<br>presupuestado</div><small id="b7CmbComercialRef" style="display:block;max-width:130px;font-size:9px;line-height:1.4;color:#888;margin-top:5px">—</small>
+          <div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.3px;margin-top:7px;max-width:118px;line-height:1.35" title="CMB comercial original contra CMB comercial presupuestado del 1st Update; no compara CMB / Fees curado.">Vs CMB pres.</div><small id="b7CmbComercialRef" style="display:block;max-width:130px;font-size:9px;line-height:1.4;color:#888;margin-top:5px">—</small>
         </div>
         <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
           <svg id="b7GaugeCons" width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Consumido">
@@ -4059,7 +4059,7 @@ renderKPIsGauge=function(data,prefix){
  const historico=comparacionCmbComercialCC(prefix);
  renderGaugeConBaseCuradaCC({...data,vsCmb:historico.desvio},prefix);
  const ref=document.getElementById(prefix+'CmbComercialRef');
- if(ref)ref.textContent='Comercial: '+fmtCC(historico.real)+' M · Presup.: '+fmtCC(historico.presupuesto)+' M';
+ if(ref){const plain=n=>Number.isFinite(n)?'$'+(n/1000).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+' M':'—';ref.textContent='Comercial histórico';ref.title='CMB comercial real: '+plain(historico.real)+' · Presupuestado: '+plain(historico.presupuesto)+'. Comparación independiente del CMB / Fees curado.';}
 };
 </script></body>
 </html>
