@@ -1424,7 +1424,7 @@ function renderTablas(data) {
         <td style="color:var(--text-muted);font-size:12px">${d.nombre||'—'}</td>
         <td class="num">${fmtCC(r.inv)}</td><td class="num">${fmtCC(r.presup)}</td>
         <td>${getVsBadge(r.vs)}</td><td>${getProgressBar(r.consumidoAnual)}</td>
-        <td class="num">${fmtCC(r.presupAnual)}</td><td class="num">${fmtCC(r.cmb)}</td>
+        <td class="num">${fmtCC(r.presupAnual)}</td><td class="num">${fmtCC(r.cmb)}${r.provisorioBase?' <small style="color:#f5c400" title="Falta confirmar el fee de Violetta de diciembre">(prov.)</small>':''}</td>
         <td class="num" style="color:#ccc">${r.cmbPct||'—'}</td><td class="num">${fmtCC(r.cmbPautas)}</td>
         <td class="num" style="color:var(--text-muted)">${r.cmbPresup!=null?fmtCC(r.cmbPresup):'—'}</td>
         <td class="num" style="color:${r.vsCmb!=null?getGaugeColor(r.vsCmb,'pct_deviation'):'var(--text-muted)'}">${r.vsCmb!=null?(parseFloat(r.vsCmb)>=0?'+':'')+parseFloat(r.vsCmb).toFixed(1)+'%':'—'}</td>
@@ -1433,7 +1433,7 @@ function renderTablas(data) {
     let tI=0,tP=0,tCmbTot=0,tCmbPresupTot=0;
     filt.forEach(r => { tI+=parseFloat(r.inv||0); tP+=parseFloat(r.presup||0); tCmbTot+=parseFloat(r.cmb||0); tCmbPresupTot+=parseFloat(r.cmbPresup||0); });
     if(filt.some(r=>!Number.isFinite(r.cmb)))tCmbTot=NaN;
-    html += `<tr class="total-row"><td colspan="2">TOTAL</td><td class="num">${fmtCC(tI)}</td><td class="num">${fmtCC(tP)}</td><td colspan="2"></td><td></td><td class="num">${fmtCC(tCmbTot)}</td><td></td><td class="num">${fmtCC(filt.reduce((a,r)=>a+(r.cmbPautas||0),0))}</td><td class="num">${fmtCC(tCmbPresupTot)}</td><td></td></tr>`;
+    html += `<tr class="total-row"><td colspan="2">TOTAL${filt.some(r=>r.provisorioBase)?' (provisorio)':''}</td><td class="num">${fmtCC(tI)}</td><td class="num">${fmtCC(tP)}</td><td colspan="2"></td><td></td><td class="num">${fmtCC(tCmbTot)}</td><td></td><td class="num">${fmtCC(filt.reduce((a,r)=>a+(r.cmbPautas||0),0))}</td><td class="num">${fmtCC(tCmbPresupTot)}</td><td></td></tr>`;
     tbody.innerHTML = html;
   }
 
@@ -4023,18 +4023,19 @@ function baseCuradaCC(clave,meses){
  const clientes=clave==='Total Agencia'?clientesBaseCuradaCC():[clave],set=new Set(meses.map(m=>MES_NUM[m]));
  const rows=SERVICIOS_2026.reales.filter(r=>clientes.includes(r.cliente)&&set.has(r.mes)&&['Branding','Performance','Social'].includes(r.servicio));
  let base=0,pauta=0,den=0;const pendientes=[];
- for(const r of rows){const branding=r.servicio==='Branding',fee=r.feeServicio;const valor=branding?r.contribucion:fee;
-  if(!Number.isFinite(valor))pendientes.push('Falta base curada: '+r.cliente+' / '+r.servicio+' / '+r.mes);
-  else base+=valor;
-  den+=branding?(r.ingresos||0):(Number.isFinite(fee)?fee:0);
+ for(const r of rows){const branding=r.servicio==='Branding',fee=r.feeServicio,feeExcluido=r.cliente==='Violetta'&&r.servicio==='Performance'&&r.mes===12&&(r.pendientes||[]).includes('Fee pendiente de confirmar: Violetta Diciembre');const valor=branding?r.contribucion:fee;
+  if(!Number.isFinite(valor)&&!feeExcluido)pendientes.push('Falta base curada: '+r.cliente+' / '+r.servicio+' / '+r.mes);
+  else if(!feeExcluido)base+=valor;
+  den+=branding?(r.ingresos||0):(!feeExcluido&&Number.isFinite(fee)?fee:0);
   if(r.servicio==='Performance'){if(!Number.isFinite(r.cmbPautas))pendientes.push('Falta CMB de pauta: '+r.cliente+' / '+r.mes);else pauta+=r.cmbPautas;}
   pendientes.push(...(r.pendientes||[]).filter(p=>p.startsWith('Fee ')).map(p=>r.cliente+': '+p));
  }
  for(const c of clientes)if(!rows.some(r=>r.cliente===c)&&meses.some(m=>CONTROL_RAW[c]?.['2026-'+MES_NUM[m]]?.cmb))pendientes.push('Cliente sin clasificación curada: '+c);
  const total=base+(INCLUIR_PAUTA_CC?pauta:0),divisor=den+(INCLUIR_PAUTA_CC?pauta:0);
- return{base:pendientes.length?NaN:total,pauta,den:divisor,pendientes:[...new Set(pendientes)]};
+ const unicos=[...new Set(pendientes)],provisorio=unicos.length>0&&unicos.every(p=>p==='Violetta: Fee pendiente de confirmar: Violetta Diciembre');
+ return{base:unicos.length&&!provisorio?NaN:total,pauta,den:divisor,pendientes:unicos,provisorio};
 }
-_sumarPeriodoCliente=function(clave){const r=sumarComercialOriginal(clave),a=baseCuradaCC(clave,MESES_CC_SELECCIONADOS);return{...r,cmb:a.base/1000,cmbPautas:a.pauta/1000,ingresos:a.den/1000,cmbPct:Number.isFinite(a.base)&&a.den>0?(a.base/a.den*100).toFixed(1)+'%':'—',vsCmb:null,pendientesBase:a.pendientes};};
+_sumarPeriodoCliente=function(clave){const r=sumarComercialOriginal(clave),a=baseCuradaCC(clave,MESES_CC_SELECCIONADOS);return{...r,cmb:a.base/1000,cmbPautas:a.pauta/1000,ingresos:a.den/1000,cmbPct:Number.isFinite(a.base)&&a.den>0?(a.base/a.den*100).toFixed(1)+'%':'—',vsCmb:null,pendientesBase:a.pendientes,provisorioBase:!!a.provisorio};};
 const aplicarComercialOriginal=aplicarControlComercialReal;
 aplicarControlComercialReal=function(){aplicarComercialOriginal();if(!DATA)return;for(const nombre of clientesBaseCuradaCC()){let r=DATA.clientes.find(r=>r.nombre===nombre);if(!r){r={nombre};DATA.clientes.push(r);}Object.assign(r,_sumarPeriodoCliente(nombre));}DATA.agencia=_sumarPeriodoCliente('Total Agencia');};
 function actualizarBaseCuradaCC(){
@@ -4042,7 +4043,8 @@ function actualizarBaseCuradaCC(){
  aplicarControlComercialReal();renderTablas(DATA);renderKPIsAgencia(DATA.agencia);
  const a=baseCuradaCC('Total Agencia',MESES_CC_SELECCIONADOS),btn=document.getElementById('btnPautaCC'),note=document.getElementById('notaBaseCC');
  if(btn){btn.setAttribute('aria-pressed',String(INCLUIR_PAUTA_CC));btn.textContent=(INCLUIR_PAUTA_CC?'✓ ':'')+'Incluir CMB de pauta';}
- if(note)note.textContent=a.pendientes.length?'Base curada pendiente: '+a.pendientes.join(' · '):'CMB / Fees: Branding + fees de Performance y Social'+(INCLUIR_PAUTA_CC?' + CMB de pauta de Performance.':'. Pauta excluida del total.')+' CMB de pauta separado: '+fmtCC(a.pauta/1000)+' M. Los gauges históricos comparan CMB comercial original contra presupuesto 1st Update; no comparan CMB / Fees. Sin costos de equipo ni OH en este indicador.';
+ const plano=n=>Number.isFinite(n)?'$'+(n/1e6).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+' M':'—';
+ if(note)note.textContent=(a.provisorio?'PROVISORIO · Falta confirmar el fee de Violetta de diciembre. Se muestra únicamente el acumulado conocido, sin estimar el fee pendiente. ':a.pendientes.length?'Base curada pendiente: '+a.pendientes.join(' · ')+'. ':'')+'CMB / Fees: Branding + fees de Performance y Social'+(INCLUIR_PAUTA_CC?' + CMB de pauta de Performance.':'. Pauta excluida del total.')+' CMB de pauta separado: '+plano(a.pauta)+'. Los gauges históricos comparan CMB comercial original contra presupuesto 1st Update; no comparan CMB / Fees. Sin costos de equipo ni OH en este indicador.';
 }
 document.getElementById('btnPautaCC').addEventListener('click',()=>{INCLUIR_PAUTA_CC=!INCLUIR_PAUTA_CC;actualizarBaseCuradaCC();});
 </script><script id="comparacion-cmb-comercial">// Historical commercial deviation is independent of the curated CMB/Fees base.
@@ -4061,7 +4063,13 @@ renderKPIsGauge=function(data,prefix){
  const ref=document.getElementById(prefix+'CmbComercialRef');
  if(ref){const plain=n=>Number.isFinite(n)?'$'+(n/1000).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+' M':'—';ref.textContent='Comercial histórico';ref.title='CMB comercial real: '+plain(historico.real)+' · Presupuestado: '+plain(historico.presupuesto)+'. Comparación independiente del CMB / Fees curado.';}
 };
+</script><script id="marca-provisional-cc">const renderGaugeAntesProvisionalCC=renderKPIsGauge;
+renderKPIsGauge=function(data,prefix){
+ renderGaugeAntesProvisionalCC(data,prefix);
+ if(['ag','b7'].includes(prefix)){const cell=document.getElementById(prefix+'Cmb');if(cell){if(data.provisorioBase)cell.textContent+=' (prov.)';cell.title=data.provisorioBase?'Acumulado conocido provisorio: falta confirmar el fee de Violetta de diciembre.':'';}}
+};
 </script></body>
 </html>
+
 
 
